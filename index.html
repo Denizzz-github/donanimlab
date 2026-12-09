@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DonanımLab, 3D bilgisayar montajı</title>
+<style>
+:root{--bg:#eef1f7;--cd:#fff;--tx:#0f1a30;--mu:#5a6785;--ac:#1e3a8a;--a2:#c26a2e;--on:#fff;--ln:#d9deea;--gl:#d3dcf5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1020;--cd:#111a30;--tx:#e6ebf7;--mu:#93a1c4;--ac:#7b9bff;--a2:#e8924f;--on:#050a1c;--ln:#222d4b;--gl:#18284f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1020;--cd:#111a30;--tx:#e6ebf7;--mu:#93a1c4;--ac:#7b9bff;--a2:#e8924f;--on:#050a1c;--ln:#222d4b;--gl:#18284f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+header,main{max-width:1700px;margin:0 auto;padding-left:16px;padding-right:16px}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:12px;padding-bottom:4px}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.02em}.logo i{font-style:normal;color:var(--a2)}
+.ib{width:42px;height:42px;border-radius:12px;border:1px solid var(--ln);background:var(--cd);font-size:18px}
+h1{font-size:clamp(22px,4.5vw,32px);line-height:1.1;margin:6px 0 4px;letter-spacing:-.03em}
+.sub{color:var(--mu);margin:0 0 12px;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.seg{display:flex;background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:4px;flex:1 1 240px;max-width:420px}
+.seg button{flex:1;padding:10px 6px;border:0;border-radius:10px;background:none;color:var(--mu);font-weight:600}
+.seg .on{background:var(--ac);color:var(--on)}
+.app{display:grid;gap:14px;grid-template-columns:minmax(0,270px) minmax(0,1fr) minmax(0,290px);grid-template-areas:"l v r";padding-bottom:28px}
+.l{grid-area:l}.view{grid-area:v}.r{grid-area:r}
+@media(max-width:1060px){.app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"v v" "l r"}}
+@media(max-width:700px){.app{grid-template-columns:minmax(0,1fr);grid-template-areas:"v" "r" "l"}}
+.view{position:relative;height:min(90vh,900px);background:radial-gradient(circle at 50% 40%,var(--gl),transparent 72%),var(--cd);border:1px solid var(--ln);border-radius:20px;overflow:hidden}
+@media(max-width:1060px){.view{height:72vh}}@media(max-width:700px){.view{height:62vh}}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.hint{position:absolute;bottom:10px;left:14px;right:14px;font-size:12px;color:var(--mu);pointer-events:none;text-align:center}
+.tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tg{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:6px;border:0;background:none;padding:0;white-space:nowrap}
+.tg b,.zr b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--a2);color:#fff;display:grid;place-items:center;font-size:13px}
+.tg b{box-shadow:0 0 0 3px #fff9,0 2px 8px #0006}
+.tg span{background:var(--cd);border:1px solid var(--ln);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:600;box-shadow:0 2px 8px #0003}
+.tg.on b{background:var(--ac);color:var(--on)}.tg.nx b{animation:pl 1.4s infinite}
+@keyframes pl{50%{box-shadow:0 0 0 10px #c26a2e44}}
+@media(max-width:640px){.tg span{display:none}.tg.on span{display:block}}
+.pn{background:var(--cd);border:1px solid var(--ln);border-radius:20px;padding:16px;min-width:0;align-self:start}
+@media(min-width:1061px){.pn{max-height:min(90vh,900px);overflow:auto}}
+.pn h2{margin:0 0 6px;font-size:19px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.pn h3{font-size:14px;margin:14px 0 4px}.pn p{margin:0 0 6px}.pn ul,.pn ol{margin:0;padding-left:20px}.pn li{margin:3px 0}
+.mu{color:var(--mu);font-size:13px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.chip{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--ln);background:var(--bg);font-weight:600;font-size:14px}
+.chip.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.bg{height:6px;border-radius:9px;background:var(--ln);overflow:hidden;margin:6px 0}.bg i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.cta{width:100%;padding:13px;border:0;border-radius:14px;background:var(--ac);color:var(--on);font-weight:800;font-size:16px;margin:6px 0 8px}
+.cta:disabled{opacity:.45;cursor:not-allowed}
+.lk{border:0;background:none;color:var(--ac);text-decoration:underline;padding:4px 0;font-weight:600}
+.zr{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 10px;margin-top:6px;border:1px solid var(--ln);border-radius:12px;background:var(--bg)}
+.zr span{min-width:0;font-weight:600}.zr em{display:block;font-style:normal;font-weight:400;color:var(--mu);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zr.on{border-color:var(--ac);background:var(--cd)}.zr.on b{background:var(--ac);color:var(--on)}
+.zb{margin:4px 0 6px 16px;padding-left:10px;border-left:2px solid var(--ln)}
+.ex{border:0;background:none;color:var(--ac);font-weight:700;padding:6px 0}
+.zb ul{margin:0 0 6px;padding-left:16px}.zb li button{border:0;background:none;padding:3px 0;text-align:left;color:var(--tx)}.zb li button.on{color:var(--ac);font-weight:700}
+.zb h4{margin:8px 0 4px;font-size:13px;color:var(--mu)}
+.pi{max-height:260px;overflow:auto;display:grid;gap:6px}
+.pi button{text-align:left;border:1px solid var(--ln);background:var(--bg);border-radius:10px;padding:7px 9px}.pi b{display:block;font-size:13px}.pi small{color:var(--mu)}
+.pi .on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.cur,.sb{border-left:4px solid var(--a2);background:var(--bg);border-radius:10px;padding:8px 12px;margin:8px 0}.sb{border-color:var(--ac)}
+.cur small{color:var(--a2);font-weight:700;display:block}.cur b{display:block}.cur span{color:var(--mu);font-size:13px}.sb h3{margin:0 0 2px}
+.md{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{position:relative;background:var(--cd);width:min(640px,100%);max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px}
+@media(min-width:700px){.md{align-items:center;padding:20px}.sheet{border-radius:20px}}
+.x{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;border-radius:10px;background:var(--bg)}
+.sc{display:flex;align-items:baseline;gap:8px;margin:8px 0 4px}.sc strong{font-size:52px;line-height:1;color:var(--ac);letter-spacing:-.04em}
+.sheet h3{font-size:15px;margin:16px 0 6px}
+.br{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:8px 0}.br i{grid-column:1/3;height:8px;background:var(--ln);border-radius:9px;overflow:hidden}.br u{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--a2))}
+.rw{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln)}
+.wn{background:#c26a2e22;border-radius:10px;padding:8px 10px;margin:6px 0}.ok{color:var(--ac);font-weight:600}
+.tb{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.tb button,.vb button{width:42px;height:42px;border-radius:12px;border:1px solid var(--ln);background:var(--cd);font-size:20px;font-weight:700;box-shadow:0 2px 8px #0003}
+.vb{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 66px);z-index:3}
+.vb button{width:auto;height:34px;padding:0 10px;font-size:13px;font-weight:600}.vb .on{background:var(--ac);color:var(--on)}
+.view.fs{position:fixed;inset:0;z-index:20;height:100%;border-radius:0}
+.tg.bad b,.zr.bad b{background:#e11d48;animation:shk .4s}@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.er{color:#e11d48;font-weight:600;margin:6px 0}
+.sl{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.sl button{padding:8px 12px;border:1px solid var(--ln);background:var(--bg);border-radius:10px;font-weight:600}.sl .on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}.sl button:disabled,.pi button:disabled{opacity:.45}
+.cbl{display:grid;gap:4px;margin:6px 0}.cbl button{text-align:left;border:1px solid var(--ln);background:var(--cd);border-radius:9px;padding:6px 9px;font-size:13px}.cbl .on{border-color:var(--a2);box-shadow:inset 0 0 0 1px var(--a2)}.cbl .dn{color:var(--ac);opacity:.75}
+.stp{border:2px solid var(--a2);border-radius:12px;padding:10px;margin:8px 0;background:var(--bg)}.stp p{margin:4px 0}
+.cmp{width:100%;border-collapse:collapse;font-size:13px}.cmp td,.cmp th{padding:6px;border-bottom:1px solid var(--ln);text-align:left}.cmp .w{color:var(--ac);font-weight:800}
+.hg{position:absolute;bottom:34px;left:14px;right:14px;font-size:12px;background:var(--cd);border:1px solid var(--ln);border-radius:8px;padding:3px 8px;z-index:3}
+</style></head><body>
+<header><div class="logo">Donanım<i>Lab</i></div><button class="ib" id="th" aria-label="Tema değiştir"></button></header>
+<main>
+
+
+<div class="bar"><div class="seg" id="dev"><button class="on" data-v="pc">Kasa</button><button data-v="lap">Laptop</button></div>
+<div class="seg" id="mode"><button class="on" data-v="hazir">Hazır sistem</button><button data-v="montaj">Sıfırdan montaj</button></div><button class="chip" id="cmpb">Karşılaştır</button><button class="chip" id="shb">Kaydet ve paylaş</button></div>
+<div class="app"><aside class="pn l" id="left"></aside>
+<div class="view" id="view"><canvas id="cv"></canvas><div class="tags" id="tags"></div><div class="vb" id="vb"><button data-p="on">Ön</button><button data-p="arka">Arka</button><button data-p="ust">Üst</button><button data-p="ic">İç görünüm</button><button data-p="sf">Kamerayı sıfırla</button><button data-p="ex">Patlat</button><button data-p="isi">Isı haritası</button></div><div class="tb"><button data-t="fs" aria-label="Tam ekran">⛶</button><button data-t="in" aria-label="Yakınlaştır">+</button><button data-t="out" aria-label="Uzaklaştır">−</button></div><div class="hg" id="hg" hidden></div><div class="hint">Sürükle: döndür. Tekerlek veya çimdik: yakınlaştır. Numaraya tıkla.</div></div>
+<aside class="pn r" id="right"></aside></div>
+</main>
+<div class="md" id="md" hidden><div class="sheet" id="res"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),R=document.documentElement;
+const PAL=["#38bdf8","#f43f5e","#a855f7","#facc15","#22c55e","#fb923c","#06b6d4","#e11d48"],BC={Intel:"#3b82f6",AMD:"#f97316",NVIDIA:"#76b900",Microsoft:"#0ea5e9",Canonical:"#f97316"};
+const col=b=>BC[b]||PAL[[...b].reduce((a,c)=>a+c.charCodeAt(0),0)%8];
+const mk=(b,n,d,s,w)=>({b,n,d,s,w:w||0,c:col(b)});
+const q=a=>a.map(x=>{const p=x.split("|");return mk(p[0],p[1],p[2],+p[3],+p[4])});
+const ramG=(r,sd)=>r.flatMap(([b,m,t,z])=>z.map(g=>mk(b,`${m} ${g} GB`,`${t}, ${g>8?"2x"+g/2:"1x"+g} GB${sd?", SO-DIMM":""}`,g)));
+const ssdG=r=>r.flatMap(([b,m,v,z])=>z.map(g=>mk(b,`${m} ${g}`,`NVMe, ${v.toLocaleString("tr")} MB/s okuma`,v)));
+const gpuG=r=>r.map(([b,n,v,m,w,s])=>{const pre=b=="NVIDIA"?"GeForce ":b=="AMD"?"Radeon ":"",x=b!="NVIDIA"?(b=="AMD"?"FSR":"XeSS"):/RTX 50/.test(n)?"DLSS 4":/RTX 40/.test(n)?"DLSS 3":/RTX|TITAN/.test(n)?"DLSS 2":"DLSS yok";return mk(b,pre+n,`${v} GB ${m}, ${x}, ${w} W`,s,w)});
+const psuG=r=>r.flatMap(([b,m,e,z])=>z.map(w=>mk(b,`${m} ${w} W`,`${e}, tam modüler`,w)));
+const BR=["LG","Samsung","AUO","BOE","Sharp","Innolux"];let bi=0;
+const dspG=r=>r.flatMap(([z,t,rs,f,hz])=>hz.map(h=>mk(BR[bi++%6],`${z} inç ${t} ${h} Hz`,`${rs}, ${h} Hz`,h,f)));
+const batG=r=>r.flatMap(([b,z])=>z.map(w=>mk(b,`${w} Wh Li-ion`,`${w<60?3:w<85?4:6} hücre, yaklaşık ${Math.round(w/8.5)} saat`,w)));
+const OS=q(["Microsoft|Windows 11 Home|64-bit, DirectStorage|1","Microsoft|Windows 11 Pro|64-bit, BitLocker, Hyper-V|1","Microsoft|Windows 10 Pro|64-bit, geniş sürücü desteği|1","Canonical|Ubuntu 24.04 LTS|Linux, Proton ile oyun|.93","Linux Mint|Mint 22 Cinnamon|Linux, Windows’a benzer arayüz|.93","Fedora|Fedora 41|Linux, güncel çekirdek|.94","Debian|Debian 12|Linux, kararlı sürüm|.92","System76|Pop!_OS 24.04|Linux, NVIDIA desteği iyi|.95","Offensive Security|Kali Linux 2025|Linux, güvenlik testi için|.9","Arch|Arch Linux|Linux, rolling release|.94","openSUSE|Tumbleweed|Linux, rolling release|.93","FreeDOS|FreeDOS 1.3|DOS, işletim sistemsiz kurulum|.5"]);
+const K={pc:{
+case:q(["Corsair|4000D Airflow|ATX orta kule, örgü ön panel, 2 fan|8","Corsair|5000D Airflow Beyaz|ATX orta kule, geniş iç hacim|9","Corsair|iCUE 5000X RGB|ATX, 4 cam panel, 3 RGB fan|6","NZXT|H5 Flow|ATX kompakt, delikli ön panel|8","NZXT|H7 Flow Beyaz|ATX orta kule, temiz kablo yönetimi|8","Lian Li|O11 Dynamic EVO|ATX/E-ATX, çift cam, akvaryum tipi|7","Lian Li|Lancool 216|ATX, 2x160 mm ön fan|10","Fractal Design|North|ATX, ceviz ön panel, örgü yan|8","Fractal Design|Meshify 2|ATX, üçgen örgü ön panel|9","Phanteks|NV7 Beyaz|ATX tam kule, panoramik cam|7","be quiet!|Pure Base 500DX|ATX, sessiz, ARGB şerit|8","Cooler Master|MasterBox TD500 Mesh|ATX, kristal örgü ön panel|9","MSI|MAG Forge 120A|ATX, 6 ARGB fan dahil|8","Montech|AIR 903 MAX|E-ATX, 4x140 mm fan|10","Thermaltake|View 270 TG|ATX, panoramik cam|6","ASUS|TUF Gaming GT502|ATX, çift oda, akvaryum|7","DeepCool|CH560|ATX, 3x140 mm ARGB fan|9","HYTE|Y60|ATX, 3 parça panoramik cam|6","Gigabyte|C301 Glass|ATX, ARGB, cam yan panel|7"]),
+mobo:q(["ASUS|PRIME B760M-A|mATX, LGA1700, DDR5|1","MSI|PRO B760M-A DDR4|mATX, LGA1700, DDR4|1","Gigabyte|B760 GAMING X DDR4|ATX, LGA1700, DDR4|1","ASUS|TUF GAMING B550-PLUS|ATX, AM4, DDR4|1","MSI|MAG B550 TOMAHAWK|ATX, AM4, DDR4|1","Gigabyte|X570S AORUS ELITE|ATX, AM4, DDR4, PCIe 4.0|1","ASUS|ROG STRIX Z890-E|ATX, LGA1851, DDR5, Wi-Fi 7|1","MSI|PRO B860M-A|mATX, LGA1851, DDR5|1","Gigabyte|Z890 AORUS ELITE|ATX, LGA1851, DDR5|1","ASRock|B650M Pro RS|mATX, AM5, DDR5|1","NZXT|N7 B650E|ATX, AM5, DDR5, metal kapak|1","Biostar|B760MX2-E|mATX, LGA1700, DDR4|1","MSI|MEG X870E GODLIKE|E-ATX, AM5, DDR5|1","ASUS|ROG STRIX B760-F|ATX, LGA1700, DDR5, Wi-Fi 6E|1","ASUS|TUF GAMING Z790-PLUS|ATX, LGA1700, DDR5, aşırı hız|1","MSI|PRO B650M-P|mATX, AM5, DDR5|1","MSI|MAG B650 TOMAHAWK|ATX, AM5, DDR5, PCIe 5.0|1","MSI|MPG Z790 EDGE|ATX, LGA1700, DDR5, Wi-Fi 6E|1","Gigabyte|B650 EAGLE AX|ATX, AM5, DDR5, Wi-Fi 6|1","Gigabyte|Z790 AORUS ELITE|ATX, LGA1700, DDR5|1","ASRock|B760 Pro RS|ATX, LGA1700, DDR5|1","ASRock|X670E Taichi|E-ATX, AM5, DDR5, PCIe 5.0|1","ASUS|ROG CROSSHAIR X670E Hero|ATX, AM5, DDR5, 20+2 faz|1"]),
+cpu:q(["Intel|Core i3-12100F|4 çekirdek / 8 iş parçacığı, 4.3 GHz, LGA1700, 58 W|30|58","AMD|Ryzen 5 7500F|6 çekirdek / 12 iş parçacığı, 5.0 GHz, AM5, 65 W|50|65","Intel|Core i5-12400F|6 çekirdek / 12 iş parçacığı, 4.4 GHz, LGA1700, 65 W|46|65","AMD|Ryzen 5 7600|6 çekirdek, 5.1 GHz, AM5|55|65","Intel|Core i5-14400F|10 çekirdek (6P+4E) / 16 iş parçacığı, 4.7 GHz, LGA1700, 65 W|58|65","AMD|Ryzen 7 7700|8 çekirdek / 16 iş parçacığı, 5.3 GHz, AM5, 65 W|68|65","AMD|Ryzen 7 7700X|8 çekirdek, 5.4 GHz, AM5|72|105","AMD|Ryzen 7 7800X3D|8 çekirdek / 16 iş parçacığı, 5.0 GHz, AM5, 3D V-Cache|86|120","Intel|Core i7-14700K|20 çekirdek (8P+12E) / 28 iş parçacığı, 5.6 GHz, LGA1700, 125 W|88|253","Intel|Core i9-14900K|24 çekirdek (8P+16E) / 32 iş parçacığı, 6.0 GHz, LGA1700, 125 W|95|253","AMD|Ryzen 9 7950X3D|16 çekirdek / 32 iş parçacığı, 5.7 GHz, AM5, 3D V-Cache|98|120","AMD|Ryzen 5 5600|6 çekirdek / 12 iş parçacığı, 4.4 GHz, AM4, 65 W|40|65","AMD|Ryzen 7 5700X3D|8 çekirdek / 16 iş parçacığı, 4.1 GHz, AM4, 3D V-Cache|62|105","AMD|Ryzen 7 5800X3D|8 çekirdek / 16 iş parçacığı, 4.5 GHz, AM4, 3D V-Cache|66|105","AMD|Ryzen 9 5950X|16 çekirdek / 32 iş parçacığı, 4.9 GHz, AM4|72|105","Intel|Core i5-13400F|10 çekirdek (6P+4E), 4.6 GHz, LGA1700, 65 W|52|65","Intel|Core i5-14600K|14 çekirdek (6P+8E), 5.3 GHz, LGA1700, 125 W|74|181","Intel|Core i7-13700K|16 çekirdek (8P+8E), 5.4 GHz, LGA1700, 125 W|82|253","Intel|Core Ultra 5 245K|14 çekirdek (6P+8E), 5.2 GHz, LGA1851, 125 W|72|159","Intel|Core Ultra 7 265K|20 çekirdek (8P+12E), 5.5 GHz, LGA1851, 125 W|86|250","Intel|Core Ultra 9 285K|24 çekirdek (8P+16E), 5.7 GHz, LGA1851, 125 W|94|250","AMD|Ryzen 5 9600X|6 çekirdek / 12 iş parçacığı, 5.4 GHz, AM5, 65 W|66|65","AMD|Ryzen 7 9700X|8 çekirdek / 16 iş parçacığı, 5.5 GHz, AM5, 65 W|76|65","AMD|Ryzen 9 7900X|12 çekirdek / 24 iş parçacığı, 5.6 GHz, AM5|84|170","AMD|Ryzen 7 9800X3D|8 çekirdek / 16 iş parçacığı, 5.2 GHz, AM5, 3D V-Cache|96|120","AMD|Ryzen 9 9950X3D|16 çekirdek / 32 iş parçacığı, 5.7 GHz, AM5, 3D V-Cache|100|170"]),
+gpu:gpuG([["NVIDIA","GTX 1050 Ti",4,"GDDR5",75,11],["NVIDIA","GTX 1060 3 GB",3,"GDDR5",120,16],["NVIDIA","GTX 1060 6 GB",6,"GDDR5",120,18],["NVIDIA","GTX 1070",8,"GDDR5",150,25],["NVIDIA","GTX 1070 Ti",8,"GDDR5",180,27],["NVIDIA","GTX 1080",8,"GDDR5X",180,30],["NVIDIA","GTX 1080 Ti",11,"GDDR5X",250,38],["NVIDIA","GTX 1630",4,"GDDR6",75,9],["NVIDIA","GTX 1650",4,"GDDR6",75,15],["NVIDIA","GTX 1650 Super",4,"GDDR6",100,19],["NVIDIA","GTX 1660",6,"GDDR5",120,20],["NVIDIA","GTX 1660 Super",6,"GDDR6",125,22],["NVIDIA","GTX 1660 Ti",6,"GDDR6",120,23],["NVIDIA","RTX 2060",6,"GDDR6",160,28],["NVIDIA","RTX 2060 12 GB",12,"GDDR6",185,30],["NVIDIA","RTX 2060 Super",8,"GDDR6",175,32],["NVIDIA","RTX 2070",8,"GDDR6",175,34],["NVIDIA","RTX 2070 Super",8,"GDDR6",215,39],["NVIDIA","RTX 2080",8,"GDDR6",215,41],["NVIDIA","RTX 2080 Super",8,"GDDR6",250,44],["NVIDIA","RTX 2080 Ti",11,"GDDR6",250,50],["NVIDIA","TITAN RTX",24,"GDDR6",280,53],["NVIDIA","RTX 3050 6 GB",6,"GDDR6",70,21],["NVIDIA","RTX 3050",8,"GDDR6",130,26],["NVIDIA","RTX 3060 8 GB",8,"GDDR6",170,32],["NVIDIA","RTX 3060",12,"GDDR6",170,37],["NVIDIA","RTX 3060 Ti",8,"GDDR6",200,47],["NVIDIA","RTX 3070",8,"GDDR6",220,52],["NVIDIA","RTX 3070 Ti",8,"GDDR6X",290,56],["NVIDIA","RTX 3080",10,"GDDR6X",320,65],["NVIDIA","RTX 3080 12 GB",12,"GDDR6X",350,68],["NVIDIA","RTX 3080 Ti",12,"GDDR6X",350,72],["NVIDIA","RTX 3090",24,"GDDR6X",350,74],["NVIDIA","RTX 3090 Ti",24,"GDDR6X",450,82],["NVIDIA","RTX 4060",8,"GDDR6",115,40],["NVIDIA","RTX 4060 Ti",8,"GDDR6",160,50],["NVIDIA","RTX 4060 Ti 16 GB",16,"GDDR6",165,51],["NVIDIA","RTX 4070",12,"GDDR6X",200,68],["NVIDIA","RTX 4070 Super",12,"GDDR6X",220,78],["NVIDIA","RTX 4070 Ti",12,"GDDR6X",285,82],["NVIDIA","RTX 4070 Ti Super",16,"GDDR6X",285,88],["NVIDIA","RTX 4080",16,"GDDR6X",320,97],["NVIDIA","RTX 4080 Super",16,"GDDR6X",320,100],["NVIDIA","RTX 4090",24,"GDDR6X",450,130],["NVIDIA","RTX 5050",8,"GDDR6",130,36],["NVIDIA","RTX 5060",8,"GDDR7",145,48],["NVIDIA","RTX 5060 Ti",8,"GDDR7",180,56],["NVIDIA","RTX 5060 Ti 16 GB",16,"GDDR7",180,58],["NVIDIA","RTX 5070",12,"GDDR7",250,80],["NVIDIA","RTX 5070 Ti",16,"GDDR7",300,98],["NVIDIA","RTX 5080",16,"GDDR7",360,112],["NVIDIA","RTX 5090",32,"GDDR7",575,170],
+ ["AMD","RX 580",8,"GDDR5",185,17],["AMD","RX 6500 XT",4,"GDDR6",107,14],["AMD","RX 5600 XT",6,"GDDR6",150,29],["AMD","RX 5700 XT",8,"GDDR6",225,36],["AMD","RX 6600",8,"GDDR6",132,32],["AMD","RX 6650 XT",8,"GDDR6",180,38],["AMD","RX 6700 XT",12,"GDDR6",230,45],["AMD","RX 6750 XT",12,"GDDR6",250,48],["AMD","RX 6800",16,"GDDR6",250,57],["AMD","RX 6800 XT",16,"GDDR6",300,65],["AMD","RX 6950 XT",16,"GDDR6",335,72],["AMD","RX 7600",8,"GDDR6",165,38],["AMD","RX 7600 XT",16,"GDDR6",190,41],["AMD","RX 7700 XT",12,"GDDR6",245,62],["AMD","RX 7800 XT",16,"GDDR6",263,70],["AMD","RX 7900 GRE",16,"GDDR6",260,76],["AMD","RX 7900 XT",20,"GDDR6",315,88],["AMD","RX 7900 XTX",24,"GDDR6",355,98],["AMD","RX 9060 XT",16,"GDDR6",160,55],["AMD","RX 9070",16,"GDDR6",220,82],["AMD","RX 9070 XT",16,"GDDR6",304,92],
+ ["Intel","Arc A380",6,"GDDR6",75,12],["Intel","Arc A580",8,"GDDR6",185,30],["Intel","Arc A750",8,"GDDR6",225,35],["Intel","Arc A770",16,"GDDR6",225,38],["Intel","Arc B570",10,"GDDR6",150,40],["Intel","Arc B580",12,"GDDR6",190,46]]),
+ram:ramG([["Kingston","ValueRAM","DDR4-3200",[8,16,32]],["Kingston","FURY Beast","DDR4-3200",[8,16,32,64]],["Kingston","FURY Beast RGB","DDR4-3600",[16,32,64]],["Kingston","FURY Renegade","DDR4-4000",[16,32]],["Kingston","ValueRAM","DDR5-4800",[8,16,32,64]],["Kingston","FURY Beast","DDR5-5200",[8,16,32,64]],["Kingston","FURY Beast RGB","DDR5-6000",[16,32,64]],["Kingston","FURY Renegade","DDR5-6400",[32,48,64]],["Kingston","FURY Renegade RGB","DDR5-7200",[32,48]],["Kingston","FURY Renegade RGB Limited","DDR5-8000",[32,48]],
+ ["Corsair","Vengeance LPX","DDR4-3200",[8,16,32,64]],["Corsair","Vengeance RGB Pro","DDR4-3600",[16,32,64]],["Corsair","Dominator Platinum RGB","DDR4-3600",[16,32]],["Corsair","Vengeance","DDR5-5200",[8,16,32]],["Corsair","Vengeance","DDR5-5600",[16,32,64]],["Corsair","Vengeance RGB","DDR5-6000",[16,32,64,96]],["Corsair","Vengeance RGB","DDR5-6400",[32,64]],["Corsair","Dominator Platinum RGB","DDR5-6400",[32,64]],["Corsair","Dominator Titanium","DDR5-7200",[32,48,96]],["Corsair","Dominator Titanium","DDR5-8000",[32,48]],
+ ["G.Skill","Ripjaws V","DDR4-3200",[8,16,32,64]],["G.Skill","Trident Z Neo","DDR4-3600",[16,32,64]],["G.Skill","Flare X5","DDR5-6000",[32,64]],["G.Skill","Trident Z5 RGB","DDR5-6400",[32,48,64,96]],["G.Skill","Trident Z5 Royal Neo","DDR5-8000",[32,48]],["Crucial","Basics","DDR4-3200",[8,16,32]],["Crucial","Pro","DDR5-5600",[16,32,64,96]],["TeamGroup","T-Force Vulcan Z","DDR4-3200",[8,16,32]],["TeamGroup","T-Force Delta RGB","DDR5-6400",[32,48]],["ADATA","XPG Spectrix D35G","DDR4-3600",[16,32]],["ADATA","XPG Lancer RGB","DDR5-6000",[16,32,48]],["Patriot","Viper Steel","DDR4-3600",[16,32]],["Patriot","Viper Venom","DDR5-6200",[32]],["Lexar","ARES RGB","DDR5-6400",[32,64]],["PNY","XLR8 Gaming","DDR5-6000",[32]],["Thermaltake","TOUGHRAM XG RGB","DDR5-6400",[32]],["GeIL","EVO V","DDR5-6000",[32]],["Samsung","OEM","DDR5-4800",[8,16,32]]]),
+ssd:ssdG([["Kingston","NV3",6000,["500 GB","1 TB","2 TB"]],["Kingston","KC3000",7000,["1 TB","2 TB"]],["Kingston","FURY Renegade",7300,["1 TB","2 TB","4 TB"]],["Corsair","MP600 PRO NH",7000,["1 TB","2 TB"]],["Corsair","MP700 PRO",12400,["1 TB","2 TB"]],["WD","Blue SN580",4150,["500 GB","1 TB"]],["WD","Black SN850X",7300,["1 TB","2 TB","4 TB"]],["Crucial","P3 Plus",5000,["1 TB","2 TB"]],["Crucial","T705",14500,["1 TB","2 TB"]],["Samsung","990 EVO Plus",7250,["1 TB","2 TB"]],["Samsung","990 PRO",7450,["1 TB","2 TB","4 TB"]],["Samsung","9100 PRO",14700,["1 TB","2 TB"]],["Lexar","NM790",7400,["1 TB","2 TB"]],["SK hynix","Platinum P41",7000,["1 TB","2 TB"]],["Seagate","FireCuda 530R",7300,["1 TB","2 TB"]],["ADATA","Legend 960 Max",7400,["1 TB","2 TB"]],["TeamGroup","MP44",7400,["1 TB","2 TB"]],["Sabrent","Rocket 5",14000,["1 TB","2 TB"]]]),
+psu:psuG([["Cooler Master","MWE Bronze V3","80+ Bronze",[550,650,750]],["Corsair","CX","80+ Bronze",[550,650,750]],["Corsair","RM","80+ Gold",[650,750,850,1000]],["Corsair","HX","80+ Platinum",[1000,1200,1500]],["Corsair","AX1600i","80+ Titanium",[1600]],["Seasonic","FOCUS GX","80+ Gold",[650,750,850,1000]],["Seasonic","PRIME TX","80+ Titanium",[1000,1300,1600]],["MSI","MAG A","80+ Gold",[750,850]],["MSI","MPG A","80+ Gold",[850,1000,1250]],["be quiet!","Pure Power 12 M","80+ Gold",[650,750,850,1000]],["be quiet!","Dark Power 13","80+ Titanium",[1000]],["ASUS","ROG Thor","80+ Platinum",[1000,1200]],["ASUS","TUF Gaming","80+ Gold",[750,850,1000]],["Thermaltake","Toughpower GF3","80+ Gold",[750,850,1000,1200]],["NZXT","C Gold","80+ Gold",[650,850,1200]],["FSP","Hydro G PRO","80+ Gold",[850,1000]],["Super Flower","Leadex III","80+ Gold",[750,850]],["Gigabyte","UD","80+ Gold",[750,850,1000]],["XPG","Core Reactor II","80+ Gold",[750,850,1200]]]),
+fan:q(["Cooler Master|SickleFlow 120, 3 adet|1800 RPM, ARGB|5","DeepCool|FC120, 3 adet|1850 RPM, ARGB|6","Arctic|P12 PWM, 3 adet|1800 RPM, 22 dBA|6","Thermaltake|Toughfan 12, 3 adet|2000 RPM, yüksek basınç|7","Noctua|NF-P12 redux, 3 adet|1700 RPM, 25 dBA|7","Corsair|LL120 RGB, 3 adet|1500 RPM, çift halka RGB|7","Corsair|iCUE AF120 RGB, 3 adet|2100 RPM, ARGB|8","Lian Li|UNI FAN SL120, 3 adet|2000 RPM, birleştirilebilir|8","be quiet!|Silent Wings 4, 3 adet|2000 RPM, 12.8 dBA|9","Noctua|NF-A12x25, 3 adet|2000 RPM, 22.6 dBA|9","Phanteks|T30-120, 3 adet|3000 RPM, yüksek basınç|9","Arctic|P14 PWM PST, 3 adet|1700 RPM, 140 mm|7","Thermalright|TL-C12C, 3 adet|1500 RPM, ARGB|6","NZXT|F120 RGB Duo, 3 adet|1800 RPM, çift taraflı RGB|7","Lian Li|UNI FAN TL120, 3 adet|2600 RPM, kablosuz bağlantı|9","Corsair|iCUE LINK QX120 RGB, 3 adet|2400 RPM, sıcaklık sensörlü|9","be quiet!|Light Wings, 3 adet|2500 RPM, ARGB|8","ID-Cooling|XF-12025, 3 adet|2000 RPM|5","Montech|AX120 PWM, 3 adet|1800 RPM|5","Gigabyte|AORUS 120 ARGB, 3 adet|2000 RPM|7"]),os:OS},
+lap:{
+cpu:q(["Intel|Core i3-1315U|6 çekirdek (2P+4E), 4.5 GHz, 15 W|20|15","AMD|Ryzen 5 7530U|6 çekirdek, 4.5 GHz, 15 W|26|15","Intel|Core i5-1335U|10 çekirdek (2P+8E), 4.6 GHz, 15-55 W|30|28","Intel|Core i5-13420H|8 çekirdek (4P+4E), 4.6 GHz, 45 W|40|45","AMD|Ryzen 5 7640HS|6 çekirdek, 5.0 GHz|48|45","Intel|Core i7-13700H|14 çekirdek (6P+8E), 5.0 GHz, 45 W|55|45","AMD|Ryzen 7 7840HS|8 çekirdek, 5.1 GHz|62|54","Intel|Core i7-14700HX|20 çekirdek (8P+12E), 5.5 GHz, 55 W|78|55","AMD|Ryzen 9 7945HX|16 çekirdek, 5.4 GHz|85|75","Intel|Core i9-14900HX|24 çekirdek (8P+16E), 5.8 GHz, 55 W|88|55","AMD|Ryzen 9 7945HX3D|16 çekirdek, 3D V-Cache|90|75"]),
+gpu:q(["AMD|Radeon 780M (entegre)|12 CU, paylaşımlı bellek, 15 W|10|15","AMD|Radeon 890M (entegre)|16 CU, paylaşımlı bellek, 28 W|13|28","Intel|Arc 140V (entegre)|8 Xe2 çekirdeği, paylaşımlı bellek|11|25","NVIDIA|GeForce GTX 1650 Laptop|4 GB GDDR6, 50 W|12|50","NVIDIA|GeForce RTX 2050 Laptop|4 GB GDDR6, 45 W|14|45","NVIDIA|GeForce RTX 3050 Laptop|4 GB GDDR6, 60 W|20|60","NVIDIA|GeForce RTX 3050 Ti Laptop|4 GB GDDR6, 80 W|21|80","NVIDIA|GeForce RTX 3060 Laptop|6 GB GDDR6, 115 W|32|115","NVIDIA|GeForce RTX 3070 Laptop|8 GB GDDR6, 125 W|40|125","NVIDIA|GeForce RTX 3070 Ti Laptop|8 GB GDDR6, 150 W|44|150","NVIDIA|GeForce RTX 3080 Laptop|16 GB GDDR6, 150 W|48|150","NVIDIA|GeForce RTX 3080 Ti Laptop|16 GB GDDR6, 175 W|55|175","NVIDIA|GeForce RTX 4050 Laptop|6 GB GDDR6, 75 W|27|75","NVIDIA|GeForce RTX 4060 Laptop|8 GB GDDR6, 105 W|34|105","NVIDIA|GeForce RTX 4070 Laptop|8 GB GDDR6, 115 W|45|115","NVIDIA|GeForce RTX 4080 Laptop|12 GB GDDR6X, 150 W|62|150","NVIDIA|GeForce RTX 4090 Laptop|16 GB GDDR6, 175 W|72|175","NVIDIA|GeForce RTX 5050 Laptop|8 GB GDDR7, 100 W|30|100","NVIDIA|GeForce RTX 5060 Laptop|8 GB GDDR7, 115 W|38|115","NVIDIA|GeForce RTX 5070 Laptop|8 GB GDDR7, 115 W|44|115","NVIDIA|GeForce RTX 5070 Ti Laptop|12 GB GDDR7, 140 W|56|140","NVIDIA|GeForce RTX 5080 Laptop|16 GB GDDR7, 175 W|74|175","NVIDIA|GeForce RTX 5090 Laptop|24 GB GDDR7, 175 W|82|175","AMD|Radeon RX 6600M|8 GB GDDR6, 100 W|28|100","Intel|Arc A730M|12 GB GDDR6, 80 W|30|80","AMD|Radeon RX 7600M XT|8 GB GDDR6, 120 W|36|120","AMD|Radeon RX 7700S|8 GB GDDR6, 100 W|40|100"]),
+ram:ramG([["Kingston","ValueRAM SO-DIMM","DDR4-3200",[8,16,32]],["Kingston","FURY Impact","DDR4-3200",[8,16,32,64]],["Kingston","ValueRAM SO-DIMM","DDR5-5600",[8,16,32,64]],["Kingston","FURY Impact","DDR5-4800",[8,16,32,64]],["Kingston","FURY Impact","DDR5-6400",[16,32,64]],["Corsair","Vengeance SO-DIMM","DDR4-3200",[8,16,32,64]],["Corsair","Vengeance SO-DIMM","DDR5-4800",[16,32,64]],["Corsair","Vengeance SO-DIMM","DDR5-5600",[16,32,64,96]],["Crucial","SO-DIMM","DDR5-5600",[8,16,32,64,96]],["Crucial","SO-DIMM","DDR4-3200",[8,16,32]],["Samsung","M425","DDR5-5600",[8,16,32]],["SK hynix","SO-DIMM","DDR5-5600",[16,32]],["G.Skill","Ripjaws SO-DIMM","DDR5-5600",[16,32,64]],["TeamGroup","Elite SO-DIMM","DDR5-5600",[16,32]],["ADATA","Premier SO-DIMM","DDR5-4800",[8,16,32]],["Patriot","Signature","DDR4-3200",[8,16]]],1),
+display:dspG([[15.6,"FHD IPS","1920x1080",1,[60,144,165]],[14,"2.8K OLED","2880x1800",.7,[120]],[16,"2.5K OLED","2560x1600",.78,[120]],[16,"QHD+ IPS","2560x1600",.78,[165,240]],[17.3,"QHD IPS","2560x1440",.8,[165,240]],[17.3,"FHD IPS","1920x1080",1,[144]],[18,"QHD+ Mini LED","2560x1600",.78,[240]]]),
+battery:batG([["Dell",[41,56,68]],["ASUS",[63,76,90]],["Lenovo",[80,99.9]],["HP",[52,70,83]]]),
+fan:q(["Cooler Master|Tek fan, 2 ısı borusu|1 fan, bakır boru|3","Acer|Dual Fan Basic|2 fan, 2 ısı borusu|4","HP|OMEN Tempest|2 fan, 3 ısı borusu|5","Dell|Alienware Cryo-tech|2 fan, 4 ısı borusu|6","Thermal Grizzly|Bakır plaka modu|2 fan, bakır plaka|6","Gigabyte|WINDFORCE Infinity|2 fan, 5 ısı borusu|7","ASUS|Dual Arc Flow|2 fan, 4 ısı borusu, sıvı metal|7","MSI|Cooler Boost 5|2 fan, 6 ısı borusu|8","Razer|Vapor Chamber XL|2 fan, tam vapor chamber|8","Lenovo|Legion Coldfront 5|2 fan, 6 boru, vapor chamber|9","Acer|Predator 3 Fan|3 fan, 5 ısı borusu|9"]),os:OS}};
+K.lap.ssd=K.pc.ssd;
+for(const d of[K.pc,K.lap])for(const k in d)if(k!="os"&&k!="mobo")d[k].sort((a,b)=>a.s-b.s);
+
+/* Bölgeler: id, ad, etiket konumu, ne işe yarar, özellikler, nasıl takılır, eklentiler */
+const Z={pc:[
+{id:"mobo",nm:"Anakart",a:[-1,2.4,-1.4],t:"Tüm donanımı birbirine bağlayan ana devre kartı. Veri yolları ve güç dağıtımı burada yapılır; soket ve yonga seti hangi işlemci, RAM ve kartın takılacağını belirler.",s:["Form faktörü: ATX (30.5x24.4 cm), mATX veya Mini-ITX","İşlemci soketi: LGA1700, AM5 gibi; işlemciyle birebir aynı olmalı","RAM tipi: DDR4 veya DDR5, çoğunlukla 4 DIMM yuvası","Genişleme: PCIe x16, M.2 NVMe, SATA portları","Ağ, ses ve USB denetleyicileri kart üzerindedir"],h:["Kasaya ayak vidalarını (standoff) anakart delikleriyle eşleştir","Arka I/O kalkanını kasaya klipsle","Kartı yerleştir ve vidaları çaprazlama, aşırı sıkmadan tak"],e:["Arka I/O paneli|USB, Ethernet, ses ve ekran çıkışlarının bulunduğu arka yüzey.","24 pin ATX girişi|Anakartın ana güç konnektörü; PSU kablosu buraya takılır.","Ön panel başlıkları|Güç ve reset düğmesi, LED ve ön USB kabloları burada toplanır.","CMOS pili|CR2032 pil; BIOS ayarlarını ve saati korur."]},
+{id:"cpu",nm:"İşlemci ve soğutucu",a:[.6,2,-.5],t:"Bilgisayarın beyni. Tüm programların komutlarını işler; çekirdek sayısı ve saat hızı genel hızı belirler. Soğutucu çalışırken oluşan ısıyı dışarı atar.",s:["Çekirdek ve iş parçacığı sayısı çoklu görev gücünü belirler","Saat hızı (GHz) tek çekirdek hızını gösterir","TDP/güç değeri ısı ve PSU ihtiyacını belirler","L3 önbellek büyüdükçe oyun performansı artar","Soket anakartla aynı olmalıdır"],h:["Soket kolunu kaldır","Altın üçgeni soketteki üçgenle hizala, işlemciyi bastırmadan bırak","Kolu kapat, bezelye boyu macun damlat, soğutucuyu çapraz sıkarak tak"],e:["Soket (LGA/AM5)|İşlemcinin temas noktalarının bulunduğu yuva; yanlış hizalama pinleri bozar.","Termal macun noktası|İşlemci ile soğutucu arasına sürülen pasta; ısıyı iletir, bezelye boyu yeterlidir.","Isı yayıcı (IHS)|Çipi koruyan ve ısıyı soğutucuya aktaran metal kapak.","Kule soğutucu|Bakır ısı boruları ısıyı alüminyum fin yığınına taşır, fan üfler.","CPU_FAN başlığı|Soğutucu fanının hız kontrolü için kullanılan 4 pin."]},
+{id:"ram",nm:"RAM yuvaları",a:[1.8,2.5,-1.1],t:"Çalışan programların ve oyunların geçici verisini tutan hızlı bellek. Kapasite yetmezse sistem diski kullanır ve belirgin yavaşlar.",s:["Kapasite: 16 GB alt sınır, 32 GB rahat","Tip: DDR4 veya DDR5, anakartla aynı olmalı","Hız (MHz) ve gecikme (CL) değerleri","Çift kanal: 2 modül bant genişliğini ikiye katlar","XMP/EXPO profili BIOS’ta açılmalı"],h:["Yuvaların iki ucundaki klipsleri aç","Modülün çentiğini yuvadaki çıkıntıyla hizala","İki ucundan bastır; klipsler tık sesiyle kapanır"],e:["DIMM yuvaları|Her yuva bir modül alır; çift kanal için 2. ve 4. yuva kullanılır.","Kilit klipsleri|Modülü yerinde tutar.","Çentik|Yanlış yön ve yanlış DDR tipini engeller.","RGB şeridi|Isı yayıcıdaki ışıklı bant, performansı etkilemez."]},
+{id:"gpu",nm:"Ekran kartı",a:[.4,-.3,.2],t:"Görüntüyü üreten grafik işlemci. Oyun, 3D, video render ve yapay zeka işlerini binlerce küçük çekirdekle paralel yapar.",s:["VRAM: 8 GB giriş, 16 GB ve üstü yüksek çözünürlük","Güç tüketimi 75 W ile 450 W arası değişir","Çıkışlar: HDMI 2.1 ve DisplayPort","DLSS, FSR ve ışın izleme desteği","Uzunluk ve kalınlık kasaya sığmalı"],h:["Kasadaki PCIe slot kapaklarını sök","Kartı x16 yuvasına tık sesi gelene kadar bastır","Kilit mandalını kapat ve 8 pin veya 12VHPWR kabloyu tak"],e:["PCIe x16 yuvası|Kartın anakarta bağlandığı yüksek hızlı yuva.","GPU çekirdeği|Grafik hesaplarını yapan ana çip.","VRAM çipleri|Doku ve kare verisini tutan hızlı bellek.","Güç konnektörü|8 pin veya 12VHPWR; karta ek güç verir.","Soğutucu ve fanlar|Isıyı bakır borularla fin yığınına taşır, 2-3 fan üfler.","Arka plaka|Kartı sertleştirir ve ısıyı dağıtır."]},
+{id:"ssd",nm:"M.2 SSD",a:[-.2,.7,-1.3],t:"İşletim sistemi, oyunlar ve dosyaların kalıcı saklandığı flash depolama. Sabit diske göre onlarca kat hızlıdır.",s:["Arayüz: PCIe Gen3, Gen4 veya Gen5","Okuma hızı 3.500 – 12.000+ MB/s","Boyut: M.2 2280 (22x80 mm)","Kapasite 500 GB – 4 TB","DRAM önbellek ve TBW ömür değeri önemlidir"],h:["Anakartın M.2 yuvasındaki ısı emiciyi çıkar","SSD’yi yaklaşık 30 derecelik açıyla yuvaya sok","Aşağı bastır ve tek vidayla sabitle"],e:["M.2 yuvası|SSD’nin doğrudan bağlandığı yuva; işlemciye yakın olan en hızlısıdır.","Isı emici|Uzun yüklerde hız düşüşünü önler.","Sabitleme vidası|2280 uzunluğu için konumlandırma vidası."]},
+{id:"psu",nm:"Güç kaynağı",a:[.4,-2.85,-.1],t:"Prizdeki alternatif akımı bilgisayarın kullandığı 12V, 5V ve 3.3V doğru akıma çevirir ve tüm parçalara kablolarla dağıtır.",s:["Güç 550 – 1200 W; CPU+GPU toplamının %25 fazlası seçilmeli","Verimlilik: 80+ Bronze, Gold, Platinum","Modüler kablo sadece gerekenleri takmayı sağlar","Aşırı akım ve gerilim korumaları bulunur","ATX 3.0 modeller 12VHPWR girişi sunar"],h:["Fan yönünü seçip kasanın alt bölmesine yerleştir","Arka panele 4 vidayla sabitle","24 pin, CPU 8 pin ve PCIe kablolarını tak"],e:["24 pin ATX kablosu|Anakarta ana güç.","CPU 4+4 pin|İşlemciye ek güç.","PCIe 8 pin / 12VHPWR|Ekran kartı gücü.","SATA ve Molex|Depolama ve aksesuar gücü.","Şalter ve fan|Güç kesme anahtarı ve soğutma fanı."]},
+{id:"fan",nm:"Kasa fanları",a:[2.35,2.6,.1],t:"Kasadaki sıcak havayı dışarı atar, soğuk havayı içeri alır. Doğru hava akışı sıcaklığı ve gürültüyü düşürür.",s:["Boyut: 120 veya 140 mm","Hız: 800 – 3000 RPM","Basınç ve debi odaklı modeller vardır","Konnektör: 4 pin PWM, 3 pin DC, ARGB","Gürültü (dBA) ne kadar düşükse o kadar sessiz"],h:["Ön fanları içeri, arka ve üst fanları dışarı üfleyecek şekilde tak","Fan üzerindeki ok hava yönünü gösterir","Kabloları anakartın CHA_FAN başlıklarına bağla"],e:["Ön hava girişi|Soğuk havayı içeri alır.","Arka egzoz|İşlemci çevresindeki sıcak havayı atar.","PWM kontrol|Fan hızını sıcaklığa göre ayarlar.","Toz filtresi|Hava yolunu temiz tutar."]},
+{id:"os",nm:"İşletim sistemi",a:[1.8,4.4,0],t:"Donanım ile programlar arasındaki yazılım katmanı. Sürücüleri, dosyaları ve uygulamaları yönetir; oyun desteğini ve güvenliği belirler.",s:["Windows: en geniş oyun ve sürücü desteği","Linux: ücretsiz, güvenli, geliştiriciler için","64 bit ve UEFI uyumu gerekir","En az 4 GB RAM ve 64 GB depolama","Kurulum USB bellekle yapılır"],h:["Başka bir bilgisayarda kurulum USB’si hazırla","Açılışta F2 veya Del ile BIOS’a gir, USB’yi ilk sıraya al","Kurulumu bitir, ardından ekran kartı sürücüsünü yükle"],e:["Kurulum USB’si|8 GB ve üstü bir bellek yeterlidir.","BIOS/UEFI|Açılış sırası ve XMP ayarı burada yapılır.","Sürücüler|Yonga seti, ekran kartı ve ağ sürücüleri.","Güncellemeler|Güvenlik ve performans yamaları."]},
+{id:"vrm",nm:"VRM güç fazları",a:[-.7,1.2,-1.2],t:"Anakartın 12V girişini işlemcinin ihtiyaç duyduğu yaklaşık 1V gerilime düşüren bobin ve MOSFET devresi. Faz sayısı arttıkça güç daha kararlı olur.",s:["Faz sayısı 6 ile 20+ arasındadır","Soğutucusuz VRM yük altında kısılabilir","Üst seviye kartlarda daha kalın alüminyum soğutucu vardır"],h:[],e:["MOSFET|Akımı hızla açıp kapatan transistörler.","Bobin (choke)|Gerilimi yumuşatır.","Kondansatör|Yük dalgalanmalarını dengeler."]},
+{id:"chipset",nm:"Yonga seti",a:[1.1,.9,-1.3],t:"İşlemci ile USB, SATA, ağ ve ek M.2 yuvaları arasında köprü kuran yonga.",s:["Intel Z/B/H ve AMD X/B/A serileri vardır","Aşırı hız desteğini belirler","USB port ve PCIe hat sayısını belirler"],h:[],e:["PCIe şeritleri|Ek yuvalara hat sağlar.","USB ve SATA denetleyicisi|Bağlantıları yönetir.","Isı emici|Yongayı serin tutar."]},
+{id:"case",nm:"Kasa",a:[-2.6,3.3,1.7],t:"Tüm parçaları taşıyan, hava akışını yönlendiren ve kabloları gizleyen gövde. Montaj kasanın içinde, anakart tepsisinin üzerinde yapılır.",s:["Form faktörü: Mini-ITX, mATX, ATX, E-ATX desteği","Ekran kartı uzunluğu ve CPU soğutucu yüksekliği sınırı","Ön panel tipi: örgü (mesh) panel daha iyi hava alır","Arka tarafta kablo yönetimi boşluğu ve cırt bantlar","PSU bölmesi (shroud) kabloları gizler"],h:["Yan cam paneli çıkar, kasayı yan yatır veya dik tut","Anakart ayak vidalarını (standoff) kontrol et","Ön panel kablolarını ve fan kablolarını arka bölmeye al"],e:["Temperli cam panel|Yan kapak; montajda çıkarılır.","Ön örgü panel|Fanlara soğuk hava sağlar.","Kablo delikleri (grommet)|Kabloları arka bölmeden anakarta geçirir.","Ön I/O|Güç düğmesi, USB-C, USB-A ve ses girişleri.","Toz filtreleri|Üst ve alt girişlerdeki manyetik filtreler."]},
+{id:"cable",nm:"Kablo bağlantıları",a:[2.55,-1.2,-1.2],t:"Güç kaynağından anakarta, işlemciye ve ekran kartına giden güç kabloları ile kasa ön panelinden ve fanlardan gelen sinyal kabloları. Yanlış veya gevşek bağlantı sistemin açılmamasına neden olur.",s:["24 pin ATX: anakart ana gücü","8 pin EPS (4+4): işlemci gücü, anakartın sol üstünde","PCIe 8 pin veya 12V-2x6: ekran kartı gücü","Fan başlıkları: 4 pin PWM; CPU_FAN boş kalırsa BIOS uyarı verir","ARGB 5V 3 pin ile RGB 12V 4 pin karıştırılmamalı","F_PANEL: güç ve reset düğmesi, LED’ler"],h:["Kabloları arka bölmeden geçirip en yakın kablo deliğinden çıkar","Konnektörü tık sesi gelene kadar it, kilidini kontrol et","12V-2x6 kabloyu sonuna kadar it ve keskin bükme yapma","Fazla kabloları arka bölmede cırt bantla topla"],e:["Kablo deliği (grommet)|Kabloları gizleyerek anakarta ulaştırır.","Kilit mandalı|24 pin, 8 pin ve PCIe kablolarının yerinden çıkmasını önler.","F_PANEL pin şeması|PWR_SW, RESET_SW, PWR_LED+ / −, HDD_LED+ / −.","Cırt bant|Arka bölmede kablo düzeni sağlar."]}],
+lap:[
+{id:"cpu",nm:"İşlemci",a:[-1.9,.55,-1.1],t:"Laptopun beyni. Düşük güç için mobil (U, H, HX) serisi kullanılır; çoğunlukla anakarta lehimlidir ve sonradan değiştirilemez.",s:["U serisi 15-28 W: ince ve hafif","H/HS serisi 35-54 W: oyun ve içerik üretimi","HX serisi 55 W ve üstü: masaüstü seviyesi","Çekirdek sayısı ve saat hızı performansı belirler","Soğutma kapasitesi hızını koruyabilmesini belirler"],h:["Çoğu laptopta işlemci lehimlidir, seçim satın alırken yapılır","Soğutma plakasını çapraz sırayla vidala","Termal macun ince ve ortalanmış sürülmeli"],e:["Lehimli (BGA) paket|Soket yoktur, değiştirilemez.","Termal macun|İşlemci ile bakır plaka arasında ısı iletir.","Güç sınırı (PL1/PL2)|Üreticinin koyduğu watt sınırları."]},
+{id:"gpu",nm:"Ekran kartı",a:[-.5,.55,-1.1],t:"Oyun ve render için grafik işlemci. Entegre (iGPU) ya da ayrık (dGPU) olabilir; ayrık olanlar çok daha hızlıdır.",s:["Aynı model, watt (TGP) değerine göre farklı hızda çalışır","VRAM 6 – 16 GB","MUX anahtarı ekrana doğrudan bağlantı sağlar","Optimus ile pil tasarrufu yapılır"],h:["Ayrık GPU anakarta lehimlidir","Ortak ısı borusu plakasını vidalarla sabitle"],e:["GPU çekirdeği|Grafik hesaplarını yapan çip.","VRAM çipleri|Çekirdeğin çevresindeki bellek çipleri.","Güç devresi|GPU’ya gerilim sağlayan bölüm."]},
+{id:"ram",nm:"RAM (SO-DIMM)",a:[-1.3,.55,.4],t:"Çalışan programların geçici verisini tutan bellek. Laptoplarda küçük SO-DIMM modüller kullanılır.",s:["Kapasite: 16 GB alt sınır, 32 GB rahat","DDR4 veya DDR5, laptopa göre değişir","Çift kanal için iki modül gerekir","Bazı ince modellerde RAM lehimlidir"],h:["Pili çıkar veya bağlantısını kes","Modülü 30 derecelik açıyla yuvaya it","Aşağı bastır, yan kıskaçlar tıklayarak tutar"],e:["SO-DIMM yuvaları|İki küçük yuva.","Kıskaçlar|Modülü yerinde tutar.","Çentik|Yanlış tipi engeller."]},
+{id:"ssd",nm:"M.2 SSD",a:[.55,.55,.3],t:"Sistemin ve dosyaların saklandığı hızlı depolama. Laptoplarda M.2 2280 kartı yaygındır.",s:["Gen3, Gen4 veya Gen5 arayüz","Okuma hızı 3.500 – 12.000 MB/s","Kapasite 500 GB – 4 TB","Isı emici ince gövdede sınırlıdır"],h:["Arka kapağı sök, SSD yuvasını bul","30 derecelik açıyla it, aşağı bastır","Tek vidayla sabitle"],e:["M.2 yuvası|SSD’nin doğrudan takıldığı yuva.","Vida|Kartı yerinde tutar.","Isı bandı|SSD’yi gövdeye bağlayan ped."]},
+{id:"battery",nm:"Pil",a:[-.5,.6,1.7],t:"Laptopun şebekesiz çalışmasını sağlayan lityum pil paketi. Kapasite Wh ile ölçülür.",s:["Wh değeri ne kadar büyükse süre o kadar uzar","Hücre sayısı 3 – 6","Şarj döngüsü ömrü yaklaşık 500 – 1000","100 Wh üstü uçak yolculuğunda sınırlıdır"],h:["Cihazı kapat ve adaptörü çıkar","Pil konnektörünü anakarttan ayır","Yeni pili vidalarla sabitle ve konnektörü tak"],e:["Hücreler|Seri-paralel bağlı lityum hücreler.","BMS devresi|Şarjı ve sıcaklığı korur.","Konnektör|Pil ile anakart arasındaki bağlantı."]},
+{id:"fan",nm:"Soğutma sistemi",a:[2.45,.6,-.5],t:"İşlemci ve ekran kartının ısısını bakır ısı boruları ile fin yığınlarına taşıyıp fanlarla dışarı atar.",s:["Isı borusu sayısı soğutma gücünü artırır","Vapor chamber ısıyı tüm yüzeye yayar","İki fan hava akışını dengeler","Sıvı metal macun ısıyı daha iyi iletir"],h:["Fan ve ısı borusu bloğunu vidalarla yerleştir","Fan kablosunu anakarta tak","Macunu yenileyip plakayı çapraz sıkarak tak"],e:["Bakır ısı boruları|Isıyı çiplerden fine taşır.","Fin yığını|Isıyı havaya aktaran ince alüminyum plakalar.","Santrifüj fan|Havayı yanlara üfleyen fan.","Hava girişleri|Alt kapaktaki ızgaralar."]},
+{id:"display",nm:"Ekran",a:[0,3.7,-2.6],t:"Görüntüyü gösteren LCD veya OLED panel. Çözünürlük, yenileme hızı ve renk doğruluğu deneyimi belirler.",s:["Panel: IPS, OLED veya Mini LED","Yenileme hızı 60 – 240 Hz","Çözünürlük FHD, QHD, 2.5K, 4K","Renk alanı sRGB veya DCI-P3 yüzdesi"],h:["Menteşe vidalarını sök ve kabloyu ayır","Panel kablosunu (eDP) yeni panele tak","Çerçeveyi yerine oturt"],e:["Panel|Işığı üreten veya ileten katman.","eDP kablosu|Görüntüyü anakarttan panele taşır.","Menteşeler|Kapağı açık tutar.","Kamera|Ekran üstündeki web kamerası."]},
+{id:"os",nm:"İşletim sistemi",a:[-3.95,.6,1],t:"Donanım ile programlar arasındaki yazılım katmanı. Sürücüleri ve uygulamaları yönetir.",s:["Windows geniş oyun desteği sunar","Linux ücretsiz ve güvenlidir","UEFI ve 64 bit gerekir","Kurulum USB bellekle yapılır"],h:["Kurulum USB’sini hazırla ve laptopa tak","Açılışta F2, F12 veya Del ile açılış menüsüne gir","Kurulumu bitir, ardından sürücüleri yükle"],e:["Kurulum USB’si|8 GB üstü bellek.","BIOS/UEFI|Açılış ayarları.","Sürücüler|Ekran kartı ve ağ.","Güncellemeler|Güvenlik yamaları."]},
+{id:"kb",nm:"Klavye ve dokunmatik yüzey",a:[0,1.2,1],t:"Kullanıcının girdiği veriyi alan bölüm. Klavye üstte yüzer, altındaki parçalar böylece görünür.",s:["Makas veya mekanik tuş mekanizması","Arkadan aydınlatma (RGB) olabilir","Dokunmatik yüzey çoklu dokunmayı destekler"],h:[],e:["Tuş mekanizması|Tuşun basış hissini verir.","Aydınlatma|Karanlıkta tuşları gösterir.","Dokunmatik yüzey|İmleci kontrol eder."]}]};
+Z.pc.forEach(z=>z.v=new THREE.Vector3(...z.a));Z.lap.forEach(z=>z.v=new THREE.Vector3(...z.a));
+const C={pc:Z.pc.map(z=>z.id).filter(i=>K.pc[i]),lap:Z.lap.map(z=>z.id).filter(i=>K.lap[i])};
+const ORD={pc:["case","cpu","ram","ssd","mobo","psu","gpu","fan","os"],lap:["ssd","ram","cpu","gpu","fan","battery","display","os"]};
+const PRE=[["Giriş",0],["Dengeli",.5],["Canavar",1]];
+const V={pc:{r:16,t:[0,.4,0],ph:1.3},lap:{r:13,t:[0,1.3,-.3],ph:.95}};
+const MT={metalness:.9,roughness:.28};
+
+/* Sahne */
+const cv=$("#cv"),rn=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}),sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(40,1,.1,100);
+rn.setPixelRatio(Math.min(devicePixelRatio,2));rn.shadowMap.enabled=true;rn.shadowMap.type=THREE.PCFSoftShadowMap;rn.toneMapping=THREE.ACESFilmicToneMapping;rn.toneMappingExposure=1.15;rn.physicallyCorrectLights=false;
+{const c=document.createElement("canvas");c.width=1024;c.height=512;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,"#dfe6f2");g.addColorStop(.45,"#9aa4b6");g.addColorStop(.55,"#4a5060");g.addColorStop(1,"#15181e");x.fillStyle=g;x.fillRect(0,0,1024,512);
+ [[80,70,150,90],[380,40,220,70],[700,80,160,100],[900,60,90,140]].forEach(([a,b,w,h])=>{const r=x.createRadialGradient(a+w/2,b+h/2,4,a+w/2,b+h/2,w);r.addColorStop(0,"#fff");r.addColorStop(.6,"#f4f7ff");r.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=r;x.fillRect(a-w/2,b-h/2,w*2,h*2)});
+ x.fillStyle="#ffd9b0";x.fillRect(560,200,60,30);const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;sc.environment=new THREE.PMREMGenerator(rn).fromEquirectangular(t).texture}
+sc.add(new THREE.HemisphereLight(0xffffff,0x445566,.45));
+const dl=new THREE.DirectionalLight(0xfff6ea,.95);dl.position.set(5,9,8);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);dl.shadow.bias=-.0004;Object.assign(dl.shadow.camera,{left:-6.5,right:6.5,top:6.5,bottom:-6.5,near:1,far:30});sc.add(dl);
+const rim=new THREE.DirectionalLight(0x9ec1ff,.45);rim.position.set(-8,4,-6);sc.add(rim);const pl=new THREE.PointLight(0xffa968,.45,50);pl.position.set(-7,3,7);sc.add(pl);
+const lm=new THREE.LineBasicMaterial({transparent:true,opacity:.7}),gh=new THREE.MeshBasicMaterial({transparent:true,opacity:.16,depthWrite:false}),ghN=new THREE.MeshBasicMaterial({color:0xe8924f,transparent:true,opacity:.3,depthWrite:false});
+const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d),Cz=(r,h)=>{const g=new THREE.CylinderGeometry(r,r,h,28);g.rotateX(Math.PI/2);return g},Cx=(r,l)=>{const g=new THREE.CylinderGeometry(r,r,l,14);g.rotateZ(Math.PI/2);return g};
+const G={pc:new THREE.Group(),lap:new THREE.Group()},P={pc:{},lap:{}},pick={pc:[],lap:[]},spin=[];G.lap.visible=false;sc.add(G.pc,G.lap);
+const std=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o});
+function pcb(w,h,bg,fg){const c=document.createElement("canvas");c.width=512;c.height=Math.round(512*h/w);const x=c.getContext("2d");x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.strokeStyle=fg;x.lineWidth=1.4;let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+ for(let i=0;i<90;i++){let a=r()*c.width,b=r()*c.height;x.beginPath();x.moveTo(a,b);for(let k=0;k<3;k++){a+=(r()-.5)*160;x.lineTo(a,b);b+=(r()-.5)*160;x.lineTo(a,b)}x.stroke()}
+ x.fillStyle="#d4a84a";for(let i=0;i<80;i++)x.fillRect(r()*c.width,r()*c.height,4,4);return new THREE.CanvasTexture(c)}
+function part(d,id,fn){const g=new THREE.Group();g.userData={t:[]};
+ const mt=(c,t,o)=>{const m=std(c,{roughness:.5,metalness:.4,...o});if(t){g.userData.t.push(m);m.userData.rgb=1;m.emissiveIntensity=.85}return m};
+ const add=(geo,c,x,y,z,t,p,o)=>{const m=new THREE.Mesh(geo,mt(c,t,o));m.position.set(x,y,z);(p||g).add(m);return m};
+ const fan=(x,y,z,r,ry,rx,p)=>{const f=new THREE.Group(),bl=new THREE.Group();f.position.set(x,y,z);f.rotation.set(rx||0,ry||0,0);
+  f.add(new THREE.Mesh(new THREE.TorusGeometry(r*.97,r*.05,8,40),mt(0xffffff,1)),new THREE.Mesh(Cz(r*.24,.1),mt(0x15181f)));
+  [[0,r+.03,2*r+.1,.07],[0,-r-.03,2*r+.1,.07],[r+.03,0,.07,2*r+.1],[-r-.03,0,.07,2*r+.1]].forEach(([x,y,w,h])=>{const e=new THREE.Mesh(B(w,h,.16),mt(0x1b1f2a));e.position.set(x,y,0);f.add(e)});
+  for(let i=0;i<9;i++){const a=i*Math.PI*2/9,m=new THREE.Mesh(B(r*.62,r*.3,.025),mt(0x2a2f3b,0,{metalness:.2}));m.position.set(Math.cos(a)*r*.6,Math.sin(a)*r*.6,0);m.rotation.order="ZXY";m.rotation.set(.5,0,a);bl.add(m)}
+  f.add(bl);(p||g).add(f);spin.push(bl)};
+ const lab=(w,h,x,y,z,rx)=>{const c=document.createElement("canvas");c.width=512;c.height=Math.round(512*h/w);const tx=new THREE.CanvasTexture(c);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,transparent:true}));m.position.set(x,y,z);m.rotation.x=rx||0;m.userData.nl=1;g.add(m);
+  (g.userData.L=g.userData.L||[]).push(o=>{const k=c.getContext("2d"),H=c.height;k.clearRect(0,0,512,H);if(o){k.fillStyle="rgba(8,12,20,.9)";k.fillRect(0,0,512,H);k.fillStyle=o.c;k.fillRect(0,0,14,H);k.fillStyle="#fff";k.font=`bold ${H*.3}px system-ui`;k.textBaseline="middle";k.fillText(o.b,30,H*.3,468);k.fillStyle="#cbd5e1";k.font=`${H*.24}px system-ui`;k.fillText(o.n,30,H*.7,468)}tx.needsUpdate=true});return m};
+ const ic=(x,y,z,w,h,n,p)=>{add(B(w,h,.05),0x0d0f14,x,y,z,0,p);add(Cz(.012,.056),0xcfd3da,x-w/2+.05,y+h/2-.05,z,0,p);for(let i=0;i<n;i++)[-1,1].forEach(s=>add(B(.02,.04,.02),0xc9ced8,x-w/2+.07+i*((w-.14)/(n-1)),y+s*(h/2+.015),z-.01,0,p,MT))};fn(add,fan,g,lab,ic);g.traverse(o=>{if(o.isMesh){o.userData.cat=id;o.castShadow=o.receiveShadow=!o.userData.ns;if(!o.userData.np)pick[d].push(o)}});P[d][id]=g;G[d].add(g)}
+
+/* KASA (seçilebilir parça; montaj kasanın içinde yapılır) */
+const fl1=new THREE.Mesh(new THREE.PlaneGeometry(22,22),new THREE.ShadowMaterial({opacity:.32}));fl1.rotation.x=-Math.PI/2;fl1.position.y=-3.72;fl1.receiveShadow=true;G.pc.add(fl1);
+const MESH=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,64,64);x.fillStyle="#000";[[16,16],[48,16],[0,48],[32,48],[64,48],[0,-16],[64,-16]].forEach(([a,b])=>{x.beginPath();for(let k=0;k<6;k++){const t=Math.PI/3*k+Math.PI/6;x.lineTo(a+16.5*Math.cos(t),b+16.5*Math.sin(t))}x.fill()});const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(26,46);return t})();
+const SLEEVE=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");x.fillStyle="#bbb";x.fillRect(0,0,64,64);x.strokeStyle="#fff";x.lineWidth=5;for(let i=-64;i<128;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i+64,64);x.stroke()}x.strokeStyle="#777";x.lineWidth=3;for(let i=-64;i<128;i+=16){x.beginPath();x.moveTo(i+64,0);x.lineTo(i,64);x.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(70,2);return t})();
+part("pc","case",(a,f,g,lab)=>{const fr=[];g.userData.fr=fr;
+ const F=(geo,x,y,z,o,u)=>{const m=a(geo,0x1f242d,x,y,z,0,0,{metalness:.7,roughness:.36,...o});fr.push(m.material);Object.assign(m.userData,u||{});return m};
+ const MO={alphaMap:MESH,transparent:true,depthWrite:false,side:THREE.DoubleSide,color:0x2a2f38};
+ F(B(5.4,7,.06),0,0,-1.92);F(B(5.4,.08,3.8),0,-3.5,0);F(B(5.4,.08,3.8),0,3.5,0,MO,{np:1,ns:1});
+ F(B(.05,7,3.8),2.74,0,0,MO,{np:1,ns:1});F(B(.05,7,3.8),-2.74,0,0,MO,{np:1,ns:1});
+ [[-2.7,-1.9],[2.7,-1.9],[-2.7,1.9],[2.7,1.9]].forEach(([x,z])=>F(B(.14,7.1,.14),x,0,z,{roughness:.3}));
+ [-3.5,3.5].forEach(y=>[-1.9,1.9].forEach(z=>F(B(5.5,.14,.14),0,y,z,{roughness:.3})));
+ F(B(4.85,.05,3.3),-.225,-2.3,.2,MO,{np:1,ns:1});for(let i=0;i<7;i++)F(B(.04,.13,1.25),-2.69,-.2-i*.22,-.7,{metalness:.9,roughness:.25});
+ a(B(.04,2.2,.06),0x08090b,2.35,-.6,-1.88);a(B(.04,1.6,.06),0x08090b,-1.65,1.2,-1.88);a(B(2,.04,.06),0x08090b,.6,-2.2,-1.88);
+ [[-2.2,-1.5],[2.2,-1.5],[-2.2,1.5],[2.2,1.5]].forEach(([x,z])=>a(new THREE.CylinderGeometry(.22,.26,.14,24),0x0b0b0d,x,-3.62,z,0,0,{roughness:.9,metalness:0}));
+ const pb=a(new THREE.CylinderGeometry(.11,.11,.05,28),0x16181d,2.3,3.57,-1.1,0,0,MT);a(new THREE.TorusGeometry(.12,.018,8,32),0xffffff,2.3,3.575,-1.1,1).rotation.x=Math.PI/2;
+ [-.75,-.5].forEach(z=>{a(B(.09,.03,.2),0x0a0a0a,2.3,3.56,z);a(B(.05,.032,.14),0x2563eb,2.3,3.562,z)});a(B(.09,.03,.12),0x0a0a0a,2.3,3.56,-.25);a(new THREE.CylinderGeometry(.035,.035,.03,16),0x0a0a0a,2.3,3.56,0);
+ a(B(.03,6.7,.05),0xffffff,2.78,0,1.86,1);a(B(.03,6.7,.05),0xffffff,2.78,0,-1.86,1);
+ const gp=new THREE.Group();gp.position.set(2.72,0,1.95);g.add(gp);g.userData.gp=gp;
+ const gm=new THREE.MeshPhysicalMaterial({color:0xa8bccf,metalness:0,roughness:.03,transparent:true,opacity:.13,clearcoat:1,clearcoatRoughness:.02,reflectivity:.9,depthWrite:false,envMapIntensity:1.6});
+ const gl=new THREE.Mesh(B(5.44,7.04,.04),gm);gl.position.x=-2.72;gl.userData.np=gl.userData.ns=1;gp.add(gl);
+ [[0,3.47,5.44,.1],[0,-3.47,5.44,.1],[2.67,0,.1,7.04],[-2.67,0,.1,7.04]].forEach(([x,y,w,h])=>{const e=new THREE.Mesh(B(w,h,.045),std(0x050608,{roughness:.2,metalness:.3}));e.position.set(x-2.72,y,.002);e.userData.np=e.userData.ns=1;gp.add(e)});
+ [[-2.55,3.3],[ -2.55,-3.3],[-.15,3.3],[-.15,-3.3]].forEach(([x,y])=>{const s=new THREE.Mesh(Cz(.07,.06),std(0xc0c6d0,MT));s.position.set(x-2.72+2.72*0,y,.03);s.position.x=x<-1?-5.25:-.19;s.userData.np=1;gp.add(s)});
+ lab(1.3,.32,-1.4,-2.27,1.2,-Math.PI/2)});
+P.pc.case.userData.gp.children.forEach(m=>{m.castShadow=false});
+const ipl=new THREE.PointLight(0x8fb4ff,.55,7,1.6);ipl.position.set(.6,.6,.2);G.pc.add(ipl);
+part("pc","mobo",(a,f,g,lab,ic)=>{a(B(3.3,3.8,.08),0x0b1b45,.5,.5,-1.5);
+ const p=new THREE.Mesh(new THREE.PlaneGeometry(3.3,3.8),new THREE.MeshStandardMaterial({map:pcb(3.3,3.8,"#0c1d4a","#3a5fd0"),roughness:.55,metalness:.25}));p.position.set(.5,.5,-1.455);g.add(p);
+ 
+ a(B(.9,.9,.04),0xaab1bd,.6,1.5,-1.43,0,0,MT);a(B(2.8,.13,.12),0x0b0b0d,.4,-.55,-1.4);a(B(2.84,.16,.03),0xc3c9d4,.4,-.55,-1.355,0,0,MT);a(B(.9,.1,.1),0x0b0b0d,-.6,-1.05,-1.41);[[-1.07,1],[-1.07,-1.05],[1.25,-.95],[2.08,1.9],[2.08,-1.2],[.25,.9]].forEach(([x,y])=>a(Cz(.045,.03),0xd4d8de,x,y,-1.44,0,0,MT));[-.75,-.6,-.45].forEach(x=>a(Cz(.04,.12),0xd4a84a,x,-.95,-1.39,0,0,{metalness:.9,roughness:.3}));
+ for(let i=0;i<8;i++)a(Cz(.06,.14),0x9ca3af,-.95+i*.18,2.25,-1.37,0,0,MT);ic(-.85,.3,-1.43,.34,.22,6);ic(-.45,.22,-1.43,.26,.2,5);ic(.55,.3,-1.43,.3,.22,6);ic(1.75,.35,-1.43,.36,.3,8)});
+part("pc","cpu",(a,f,g,lab)=>{const ih=new THREE.Group(),cg=new THREE.Group(),pg=new THREE.Group(),cov=new THREE.Group(),ii=new THREE.Group(),ia=new THREE.Group();ih.add(ii,ia);g.add(ih,cg,pg,cov);Object.assign(g.userData,{ih,cg,pg,cov,ii,ia,cT:0});a(B(.64,.64,.02),0x16306a,.6,1.5,-1.4,0,ih);a(B(.46,.58,.05),0xd7dbe3,.6,1.5,-1.375,0,ii,MT);[[.5,.34],[.34,.5]].forEach(([w,h])=>a(B(w,h,.05),0xd7dbe3,.6,1.5,-1.375,0,ia,MT));[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([x,y])=>a(B(.1,.1,.05),0xc3c9d4,.6+x*.2,1.5+y*.2,-1.375,0,ia,MT));ih.add(lab(.4,.16,.6,1.5,-1.348));cov.position.set(.26,1.5,-1.352);[[.34,.33,.68,.06],[.34,-.33,.68,.06],[.03,0,.06,.6],[.65,0,.06,.6]].forEach(([x,y,w,h])=>a(B(w,h,.03),0xaab1bd,x,y,0,0,cov,MT));cov.traverse(m=>{m.userData.cover=1});a(B(.62,.62,.16),0xb87333,.6,1.5,-1.27,0,cg,{metalness:.8,roughness:.3});
+ for(let i=0;i<11;i++)a(B(.03,1.5,.7),0xc3c9d4,.1+i*.1,1.5,-.85,0,cg,MT);
+ [1.1,1.5,1.9].forEach(y=>a(Cx(.045,1.2),0xb87333,.6,y,-.85,0,cg,{metalness:.8,roughness:.3}));
+ a(B(1.12,.06,.72),0x1b1f2a,.6,2.27,-.85,1,cg);f(-.25,1.5,-.85,.6,Math.PI/2,0,cg);cg.add(lab(.9,.24,.6,1.5,-.49))});
+part("pc","ram",(a,f,g)=>{g.userData.sk={};g.userData.slots=[];["A1","A2","B1","B2"].forEach((n,i)=>{const x=1.3+i*.24,s=new THREE.Group(),sl=a(B(.14,1.7,.12),0x0b0b0d,x,1.5,-1.4);sl.userData.keep=1;sl.userData.slot=n;g.userData.slots.push(sl);s.visible=false;g.userData.sk[n]=s;g.add(s);a(B(.05,1.55,.3),0x14304a,x,1.5,-1.28,0,s);[-.04,.04].forEach(o=>a(B(.025,1.4,.28),0x3a404e,x+o,1.52,-1.27,0,s,MT));a(B(.1,1.45,.05),0xffffff,x,1.5,-1.11,1,s);const c=document.createElement("canvas");c.width=128;c.height=64;const k=c.getContext("2d");k.fillStyle="#e5e7eb";k.font="bold 44px system-ui";k.textAlign="center";k.fillText(n,64,48);const t=new THREE.Mesh(new THREE.PlaneGeometry(.2,.1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));t.position.set(x,.5,-1.43);t.userData.keep=1;g.add(t)})});
+part("pc","gpu",(a,f,g,lab)=>{const SH={metalness:.55,roughness:.32};
+ a(B(3.1,.36,1.4),0x1a1d25,.4,-.6,-.66,0,0,SH);a(B(3.12,.04,1.42),0x8f97a4,.4,-.4,-.66,0,0,{metalness:.85,roughness:.35});
+ for(let i=0;i<5;i++)a(B(2.6,.006,.02),0x5b6170,.5,-.377,-1.2+i*.27,0,0,MT);
+ a(B(2.7,.05,.03),0xffffff,.45,-.5,.05,1);a(B(.03,.3,1.2),0xffffff,1.96,-.6,-.66,1);
+ for(let i=0;i<26;i++)a(B(.018,.12,1.3),0xb9c0cc,-1.05+i*.115,-.84,-.66,0,0,MT);
+ [-.6,.4,1.4].forEach(x=>f(x,-.92,-.66,.44,0,Math.PI/2));
+ [-.22,.92,1.62].forEach(x=>a(B(.05,.38,1.42),0x2a2f3b,x+.32,-.62,-.66,0,0,SH));
+ lab(1.7,.22,.4,-.62,.045);
+ a(B(.04,.6,1.5),0xc3c9d4,-1.18,-.6,-.68,0,0,MT);[-1.15,-.8,-.45,-.1].forEach(z=>a(B(.03,.08,.22),0x0a0a0a,-1.21,-.6,z));
+ a(B(1.25,.03,.06),0xd4a84a,-.25,-.55,-1.39,0,0,{metalness:1,roughness:.25})});
+part("pc","ssd",(a,f,g,lab,ic)=>{a(B(1.05,.26,.03),0x132a45,-.2,.45,-1.43);a(B(.5,.24,.05),0x2a2f3b,-.43,.45,-1.395,1,0,MT);ic(.02,.45,-1.4,.22,.2,6);ic(.26,.45,-1.4,.22,.2,6);lab(.42,.16,-.43,.45,-1.368)});
+part("pc","psu",(a,f,g,lab)=>{a(B(2.8,.95,1.5),0x13161d,.4,-2.85,-.95,0,0,{metalness:.6,roughness:.45});a(B(2.82,.07,1.52),0xffffff,.4,-2.53,-.95,1);
+ a(new THREE.TorusGeometry(.36,.012,6,40),0x8a909c,-.5,-2.85,-.19,0,0,MT);for(let i=0;i<5;i++)a(B(.74,.01,.02),0x8a909c,-.5,-3.13+i*.14,-.19,0,0,MT);f(-.5,-2.85,-.21,.34);lab(1.2,.5,.95,-2.85,-.18);
+ for(let r=0;r<3;r++)for(let c=0;c<4;c++)a(B(.02,.14,.22),0x050505,1.81,-3.1+r*.24,-1.5+c*.3);a(B(.03,.4,.5),0x050505,-1.01,-2.85,-.95)});
+part("pc","fan",(a,f)=>{[1.9,.5,-.9].forEach(y=>f(2.3,y,-.3,.6,Math.PI/2));f(-2.3,2,-.3,.5,Math.PI/2)});
+/* Kablolar: başlıklar (header) ve PSU/ön panel kabloları */
+const HP={ATX_24P:[2.08,.05,-1.4,.16,.9],CPU_PWR1:[-.2,2.33,-1.4,.5,.14],GPU_PWR:[1.6,-.36,-.4,.32,.06],CPU_FAN:[1.0,2.3,-1.42,.2,.08],SYS_FAN1:[-1.0,2.3,-1.42,.2,.08],ARGB_5V:[.55,-1.3,-1.42,.16,.08],RGB_12V:[.9,-1.3,-1.42,.2,.08],USB3_19P:[2.08,-.75,-1.4,.12,.42],HD_AUDIO:[-.95,-1.3,-1.42,.26,.08],F_PANEL:[1.75,-1.3,-1.42,.3,.1]},HD=Object.keys(HP);
+const CB=[
+ {id:"atx",n:"24 pin ATX ana güç kablosu",k:"ATX_24P",c:0x30333b,r:.075,p:[[1.85,-2.65,-1.45],[2.45,-2.4,-1.78],[2.45,-.7,-1.78],[2.42,.05,-1.6],[2.16,.05,-1.45]],d:"Güç kaynağından gelen en kalın kablo. Anakartın ön kenarındaki uzun 24 pinli yuvaya, kilit mandalı tık edene kadar takılır.",hint:"En büyük konnektör; anakartın sağ kenarında, RAM yuvalarının yanında."},
+ {id:"eps",n:"CPU 8 pin (EPS 4+4) güç kablosu",k:"CPU_PWR1",c:0x30333b,r:.05,p:[[1.85,-2.6,-1.6],[-1.75,-2.45,-1.8],[-1.78,2.6,-1.8],[-.6,3.05,-1.65],[-.2,2.45,-1.45]],d:"İşlemciye ek güç verir. Kabloyu kasanın arkasından geçirip anakartın sol üst köşesine götür. Gerçek montajda bu kablo anakart takılmadan önce geçirilir.",hint:"Anakartın sol üst köşesi, VRM soğutucusunun yanı.",w:{GPU_PWR:"EPS ve PCIe 8 pin birbirine benzer ama farklı kodludur; zorlarsan kısa devre olur!"}},
+ {id:"pcie",n:"PCIe",k:"GPU_PWR",c:0x30333b,r:.055,p:[[1.85,-2.5,-.5],[2.42,-2.45,-.45],[2.42,-1.6,-.4],[2.35,.15,-.4],[1.85,.15,-.4],[1.6,-.3,-.4]],d:"Ekran kartına ek güç verir. Kartın üst kenarındaki güç girişine sonuna kadar it; 12V-2x6 kabloyu konnektörün hemen arkasından keskin bükme.",hint:"Ekran kartının üst kenarındaki güç girişi.",w:{CPU_PWR1:"Ekran kartı kablosu işlemci güç yuvasına takılmaz; pin dizilimi farklıdır."}},
+ {id:"cfan",n:"CPU soğutucu fan kablosu (4 pin PWM)",k:"CPU_FAN",c:0x222429,r:.022,p:[[-.25,1.95,-.85],[.3,2.55,-1.05],[1.0,2.42,-1.38]],d:"Soğutucu fanının hızını işlemci sıcaklığına göre ayarlar.",hint:"Anakartın üst kenarında, soğutucuya en yakın 4 pin.",w:{SYS_FAN1:"Fan döner ama BIOS CPU fanını göremez ve açılışta 'CPU Fan Error' verir."}},
+ {id:"sfan",n:"Arka kasa fanı kablosu (4 pin PWM)",k:"SYS_FAN1",c:0x222429,r:.022,p:[[-2.3,2.55,-.4],[-1.7,2.62,-1.25],[-1.0,2.42,-1.38]],d:"Arka egzoz fanını anakarta bağlar, hızı kasa sıcaklığına göre ayarlanır.",hint:"Arka fana en yakın SYS_FAN (CHA_FAN) başlığı.",w:{CPU_FAN:"CPU_FAN başlığı işlemci soğutucusuna ayrılmıştır."}},
+ {id:"argb",n:"ARGB ışık kablosu (5V, 3 pin)",k:"ARGB_5V",c:0x3b4252,r:.022,p:[[2.3,-1.0,-.35],[1.9,-1.65,-1.1],[.55,-1.65,-1.3],[.55,-1.36,-1.4]],d:"Fan ve kasa ışıklarını yönetir. 3 pinli 5V ARGB kablosudur; 4 pinli 12V RGB başlığıyla karıştırma.",hint:"Anakart alt kenarında, 3 pinli ve '5V' yazan başlık.",w:{RGB_12V:"12V RGB başlığına 5V ARGB takmak LED’leri anında yakar!"}},
+ {id:"usb",n:"Ön panel USB 3.0 kablosu (19 pin)",k:"USB3_19P",c:0x1e3a8a,r:.04,p:[[2.3,3.4,-.6],[2.55,2,-1.8],[2.5,-.75,-1.8],[2.3,-.75,-1.55],[2.13,-.75,-1.42]],d:"Kasanın üstündeki USB 3.0 portlarını çalıştırır. Kalın, genelde mavi ve 19 pinlidir; pinler kolay eğilir, düz it.",hint:"Anakartın ön kenarında, 24 pinin altındaki dik yuva."},
+ {id:"aud",n:"Ön panel ses kablosu (HD Audio)",k:"HD_AUDIO",c:0x15161a,r:.022,p:[[2.3,3.4,0],[2.6,-1.95,-1.8],[-.95,-1.9,-1.7],[-.95,-1.36,-1.42]],d:"Kasa üstündeki kulaklık ve mikrofon girişini bağlar.",hint:"Anakartın sol alt köşesi, ses yongasının yanı.",w:{USB3_19P:"USB 3.0 yuvası 19 pinlidir; ses kablosu 9 pindir, sığmaz."}},
+ {id:"fp",n:"Ön panel düğme ve LED kabloları (F_PANEL)",k:"F_PANEL",c:0xdddddd,r:.014,m:[0xe11d48,0xf8fafc,0x22c55e,0xfacc15],p:[[2.3,3.4,-1.1],[2.62,-1.8,-1.8],[1.75,-1.85,-1.6],[1.75,-1.36,-1.42]],d:"Güç düğmesi, reset düğmesi, güç LED’i ve disk LED’i. Pin sırası: PWR_SW, RESET_SW, PWR_LED + / −, HDD_LED + / −. LED’lerde + ucu önemlidir, düğmelerde yön fark etmez.",hint:"Anakartın sağ alt köşesi, renkli küçük pinler."}];
+const CBO={},HDM={};
+part("pc","cable",(a,f,g)=>{
+ HD.forEach(k=>{const[x,y,z,w,h]=HP[k],gpu=k=="GPU_PWR",m=a(gpu?B(w,h,.14):B(w,h,.08),k=="USB3_19P"?0x1d3a8a:k=="ARGB_5V"||k=="RGB_12V"?0xf1f5f9:0x111216,x,y,z);m.userData.hdr=k;HDM[k]=m;
+  if(!gpu){const c=document.createElement("canvas");c.width=256;c.height=48;const t=c.getContext("2d");t.fillStyle="#f8fafc";t.font="bold 34px system-ui";t.textAlign="center";t.fillText(k,128,36);const s=new THREE.Mesh(new THREE.PlaneGeometry(.42,.08),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.position.set(x,y+(k=="ATX_24P"||k=="USB3_19P"?0:(y>0?-.1:.1)),-1.455);s.userData.np=1;if(k=="ATX_24P"||k=="USB3_19P"){s.rotation.z=Math.PI/2;s.position.x-=.17}g.add(s)}});
+ CB.forEach(cb=>{const grp=new THREE.Group(),geos=[],cols=cb.m||[cb.c];g.add(grp);
+  cols.forEach((col,i)=>{const off=(i-(cols.length-1)/2)*.032,pts=cb.p.map((p,j)=>new THREE.Vector3(p[0]+(j?off:off),p[1],p[2]+off*.3)),geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,"centripetal"),110,cb.r,10);
+   const mat=std(col,{roughness:.62,metalness:.05,map:cb.r>.03?SLEEVE:null,bumpMap:cb.r>.03?SLEEVE:null,bumpScale:.004});const m=new THREE.Mesh(geo,mat);grp.add(m);geos.push(geo)});
+  const[x,y,z,w,h]=HP[cb.k],gp=cb.k=="GPU_PWR",pl=new THREE.Mesh(gp?B(w+.03,.12,.17):B(w+.03,h+.03,.14),std(0x0c0d10,{roughness:.4}));pl.position.set(x,gp?y+.08:y,gp?z:z+.08);grp.add(pl);
+  CBO[cb.id]={grp,geos,pl,p:0}})});
+part("pc","os",a=>{a(B(.42,.95,.16),0x222833,1.8,3.95,0,1);a(B(.28,.32,.1),0xc7ccd6,1.8,3.34,0,0,0,MT);a(B(.18,.16,.01),0x0b0b0b,1.8,3.34,.06)});
+part("pc","vrm",a=>{for(let i=0;i<7;i++)a(B(.04,1.5,.3),0x7a8294,-1.02+i*.09,1.45,-1.3,0,0,MT);a(B(.7,.18,.32),0x2b303c,-.68,2.12,-1.28,0,0,MT)});
+part("pc","chipset",a=>{a(B(.7,.7,.12),0x2b303c,1.1,.7,-1.4,0,0,MT);for(let i=0;i<4;i++)a(B(.7,.04,.14),0x8b93a5,1.1,.5+i*.16,-1.4,0,0,MT)});
+
+/* LAPTOP (açık gövde, klavye havada) */
+const lb=new THREE.Mesh(B(7,.18,4.6),std(0x1b2130,{metalness:.5,roughness:.45}));lb.receiveShadow=true;
+G.lap.add(lb,new THREE.LineSegments(new THREE.EdgesGeometry(B(7,.18,4.6)),lm));
+const fl2=new THREE.Mesh(new THREE.PlaneGeometry(22,22),new THREE.ShadowMaterial({opacity:.28}));fl2.rotation.x=-Math.PI/2;fl2.position.y=-.12;fl2.receiveShadow=true;G.lap.add(fl2);
+const mb=new THREE.Mesh(B(4.8,.05,3),std(0x0b1b45));mb.position.set(-.9,.16,-.55);const mp=new THREE.Mesh(new THREE.PlaneGeometry(4.8,3),new THREE.MeshStandardMaterial({map:pcb(4.8,3,"#0c1d4a","#3a5fd0"),roughness:.55}));mp.rotation.x=-Math.PI/2;mp.position.set(-.9,.186,-.55);G.lap.add(mb,mp);
+part("lap","cpu",(a,f,g,lab)=>{a(B(.9,.06,.9),0xc9ced8,-1.9,.23,-1.1,0,0,MT);lab(.7,.35,-1.9,.265,-1.1,-Math.PI/2)});
+part("lap","gpu",a=>{a(B(1.1,.05,1.1),0x1e2433,-.5,.22,-1.1);a(B(.62,.06,.62),0xc9ced8,-.5,.25,-1.1,1,0,MT);[-.8,-.5,-.2].forEach(x=>[-1.85,-.35].forEach(z=>a(B(.22,.05,.22),0x111317,x,.22,z)))});
+part("lap","ram",a=>{[0,1].forEach(i=>{const z=.15+i*.42;a(B(1.4,.04,.32),0x14304a,-1.3,.21,z);for(let k=0;k<4;k++)a(B(.22,.05,.24),0x111317,-1.75+k*.32,.24,z);a(B(1.1,.03,.05),0xffffff,-1.3,.235,z+.12,1)})});
+part("lap","ssd",(a,f,g,lab)=>{a(B(1.5,.04,.4),0x132a45,.55,.21,.3);a(B(.8,.045,.3),0x2a2f3b,.55,.235,.3,1,0,MT);lab(.7,.26,.55,.26,.3,-Math.PI/2)});
+part("lap","battery",(a,f,g,lab)=>{a(B(4.8,.2,1),0x20252f,-.5,.19,1.7);[-1.7,-.5,.7].forEach(x=>a(B(.03,.21,1),0x0a0a0a,x,.19,1.7));a(B(4.6,.02,.3),0xffffff,-.5,.295,1.45,1);lab(2,.42,-.5,.302,1.8,-Math.PI/2)});
+part("lap","fan",(a,f)=>{[-1.3,-.9].forEach(z=>a(Cx(.07,4.3),0xb87333,.25,.32,z,0,0,{metalness:.8,roughness:.3}));
+ [-1.2,.2].forEach(z=>{for(let i=0;i<8;i++)a(B(.03,.25,1.3),0xaab1bd,3+i*.05,.3,z,0,0,MT)});f(2.45,.28,-1.2,.62,0,-Math.PI/2);f(2.45,.28,.2,.58,0,-Math.PI/2)});
+part("lap","display",(a,f,g)=>{const l=new THREE.Group();l.position.set(0,.1,-2.3);l.rotation.x=-.3;g.add(l);a(B(7,4.4,.1),0x141821,0,2.2,-.05,0,l,{metalness:.7,roughness:.35});a(B(6.9,4.3,.04),0x0a0c10,0,2.2,.03,0,l);
+ const c=document.createElement("canvas");c.width=512;c.height=310;const x=c.getContext("2d"),gr=x.createLinearGradient(0,0,512,310);gr.addColorStop(0,"#0b1b3a");gr.addColorStop(1,"#1d8fb8");x.fillStyle=gr;x.fillRect(0,0,512,310);x.fillStyle="#ffffff30";x.fillRect(40,40,230,150);x.fillRect(290,70,170,110);x.fillStyle="#ffffff55";x.fillRect(0,284,512,26);
+ const s=new THREE.Mesh(new THREE.PlaneGeometry(6.6,4),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));s.position.set(0,2.2,.055);l.add(s);[-2.8,2.8].forEach(x=>a(Cx(.12,1),0x2a2f3b,x,.1,-2.3,0,0,MT))});
+part("lap","os",a=>{a(B(.9,.2,.4),0x222833,-3.95,.2,1,1);a(B(.5,.12,.26),0xc7ccd6,-3.35,.2,1,0,0,MT)});
+part("lap","kb",(a,f,g)=>{a(B(6.2,.04,2.4),0x8a94b8,0,.96,1.05,0,0,{transparent:true,opacity:.2});a(B(1.8,.02,.5),0x39404f,0,1,2.05);
+ const km=new THREE.InstancedMesh(B(.36,.08,.34),std(0x232a38,{roughness:.5,metalness:.3}),70),o=new THREE.Object3D();let n=0;
+ for(let r=0;r<5;r++)for(let c=0;c<14;c++){o.position.set(-2.7+c*.415,1.02,.1+r*.4);o.updateMatrix();km.setMatrixAt(n++,o.matrix)}g.add(km)});
+
+/* Durum */
+let fc=0,cbs=[],cbsel=null,dev="pc",mode="hazir",pre=1,zid=null,eo=false,si=null,pend=null,rs=[],cst=0,msg=null,bd=null,pp=null,pa=null,fb=null,so=0,cg2=null,ex=0,exT=0,heat=false,HT={},lastCode="",th=.6,ph=1.3,rad=16,auto=true,fitK=1,tgs=[],VW=1,VH=1;
+const sel={pc:{},lap:{}},tar=new THREE.Vector3(),tg=new THREE.Vector3(),rc=new THREE.Raycaster(),pv=new THREE.Vector3();
+const idx=c=>{if(mode=="hazir"){if(dev=="pc"&&c=="ram"){const D=ddr(K.pc.mobo[idx("mobo")]),m=K.pc.ram.map((p,j)=>j).filter(j=>ddr(K.pc.ram[j])==D&&K.pc.ram[j].s>=16&&K.pc.ram[j].s<=64);return m[Math.round(PRE[pre][1]*(m.length-1))]}if(dev=="pc"&&c=="mobo"){const s=soc(K.pc.cpu[idx("cpu")]),m=K.pc.mobo.map((p,j)=>j).filter(j=>soc(K.pc.mobo[j])==s&&!/E-ATX/.test(K.pc.mobo[j].d));return m[Math.round(PRE[pre][1]*(m.length-1))]}return c=="os"?(pre==2?1:0):Math.round(PRE[pre][1]*(K[dev][c].length-1))}const v=sel[dev][c];return v==null?null:v};
+const opt=c=>{const i=idx(c);return i==null?null:K[dev][c][i]};
+const zn=()=>Z[dev].find(z=>z.id==zid),nextStep=()=>ORD[dev].find(c=>idx(c)==null)||(mode=="montaj"&&dev=="pc"&&cst<4?"cpu":mode=="montaj"&&dev=="pc"&&cbs.length<CB.length?"cable":null);
+function view(){const v=V[dev];rad=v.r;ph=v.ph;th=dev=="pc"?.3:.6;auto=true;tar.set(...v.t);tg.copy(tar);G.pc.visible=dev=="pc";G.lap.visible=dev=="lap"}
+function cam(){const r=rad*fitK;cm.position.set(tar.x+r*Math.sin(ph)*Math.sin(th),tar.y+r*Math.cos(ph),tar.z+r*Math.sin(ph)*Math.cos(th));cm.lookAt(tar)}
+function apply(){Z[dev].forEach(z=>{const g=P[dev][z.id],k=K[dev][z.id];
+ if(!k){g.visible=dev=="lap"||!!opt("mobo");if(z.id=="cable")CB.forEach(c=>{const u=CBO[c.id],v=mode=="hazir"||cbs.includes(c.id);u.grp.visible=v;if(mode=="hazir")u.p=1;if(!v)u.p=0});return}
+ const o=opt(z.id)||(dev=="pc"&&z.id=="ram"&&pend!=null?K.pc.ram[pend]:null),e=idx(z.id);
+ g.traverse(m=>{if(m.isMesh){m.userData.om=m.userData.om||m.material;m.material=o||m.userData.nl||m.userData.keep?m.userData.om:(mode=="montaj"&&z.id==nextStep()?ghN:gh);if(m.userData.nl)m.visible=!!o}});
+ (g.userData.L||[]).forEach(f=>f(o));if(dev=="pc"&&z.id=="ram"){const sh=mode=="hazir"?(o?(o.s>8?["A2","B2"]:["A2"]):[]):rs;Object.entries(g.userData.sk).forEach(([n,s])=>s.visible=sh.includes(n))}
+ if(o){g.userData.t.forEach(t=>t.color.set(o.c));if(z.id=="case")g.userData.fr.forEach(m=>m.color.set(/Beyaz/.test(o.n)?0xdfe3ea:0x1f242d));if(g.userData.i!==e){if(mode=="montaj"&&dev=="pc"&&z.id!="case")g.userData.fly=1;else g.scale.setScalar(.4)}}g.userData.i=e});if(dev=="pc")pcx();hl()}
+function hl(){Object.entries(P[dev]).forEach(([c,g])=>g.traverse(o=>{if(o.isMesh){const m=o.userData.om||o.material;if(m.emissive)m.emissive.setHex(c==zid?0x2c4fd8:(heat&&HT[c])||(m.userData.rgb?m.color.getHex():0))}}))}
+function go(id){zid=id;eo=false;si=null;fb=null;so=0;msg=null;const z=zn(),b=V[dev].t;if(z)tg.set(b[0]+(z.a[0]-b[0])*.7,b[1]+(z.a[1]-b[1])*.7,b[2]+(z.a[2]-b[2])*.7);auto=false;cg2={th,ph,rad:Math.max(V[dev].r*.3,Math.min(rad,V[dev].r*.5))};hl();left();right();tags()}
+function tags(){tgs.forEach(t=>{t.classList.toggle("on",t.dataset.z==zid);t.classList.toggle("bad",t.dataset.z==bd);t.classList.toggle("nx",mode=="montaj"&&t.dataset.z==nextStep())})}
+function buildTags(){$("#tags").innerHTML=Z[dev].map((z,i)=>`<button class="tg" data-z="${z.id}"><b>${i+1}</b></button>`).join("");tgs=[...document.querySelectorAll(".tg")];tags()}
+$("#tags").onclick=e=>{const b=e.target.closest(".tg");if(b)go(b.dataset.z)};
+
+/* Sol: ana parçalar */
+function left(){const zs=Z[dev],pm=dev=="pc"&&mode=="montaj",N=C[dev].length+(pm?2:0),n=C[dev].filter(c=>idx(c)!=null).length+(pm?(cst>=4?1:0)+(cbs.length==CB.length?1:0):0),W=compat(),full=ready();
+ let h=`<h2>Sistemin ana parçaları</h2>`+W.map(x=>`<p class="er">⚠ ${x}</p>`).join("");
+ if(mode=="hazir")h+=`<div class="chips">${PRE.map((x,i)=>`<button class="chip${i==pre?" on":""}" data-pre="${i}">${x[0]}</button>`).join("")}</div>`;
+ else h+=`<div class="bg"><i style="width:${n/N*100}%"></i></div><p class="mu">${full?"Montaj tamam, analize geçebilirsin.":`Adım ${n+1}/${N}: <b>${(zs.find(z=>z.id==nextStep())||{nm:"Uyarıları gider"}).nm}</b> <button class="lk" data-a="nx">Bu adıma git</button>`}</p>`;
+ h+=`<button class="cta" data-a="an"${full?"":" disabled"}>${full?"Sistem analizini gör":n<N?N-n+" adım kaldı":"Montajı tamamla"}</button>`;
+ h+=zs.map((z,i)=>{const k=K[dev][z.id],o=k&&opt(z.id),on=z.id==zid;
+  let r=`<button class="zr${on?" on":""}${z.id==bd?" bad":""}" data-z="${z.id}"><b>${i+1}</b><span>${z.nm}${k?`<em>${o?o.b+" "+o.n:"Boş yuva"}</em>`:z.id=="cable"&&dev=="pc"?`<em>${mode=="hazir"?"Tümü bağlı":cbs.length+"/"+CB.length+" kablo bağlı"}</em>`:""}</span></button>`;
+  if(on){r+=`<div class="zb"><button class="ex" data-e="1">Eklentiler (${z.e.length}) ${eo?"▾":"▸"}</button>`;
+   if(eo)r+=`<ul>${z.e.map((x,j)=>`<li><button class="${j==si?"on":""}" data-s="${j}">${x.split("|")[0]}</button></li>`).join("")}</ul>`;
+   if(k&&mode=="montaj")r+=plist(z.id,k);
+   r+=`</div>`}return r}).join("");
+ if(mode=="montaj")h+=`<button class="lk" data-a="rs">Montajı sıfırla</button>`;
+ $("#left").innerHTML=h}
+$("#left").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.pre!=null){pre=+d.pre;apply();left();right()}
+ else if(d.z)go(d.z);
+ else if(d.e){eo=!eo;if(!eo)si=null;left();right()}
+ else if(d.s!=null){si=+d.s;left();right()}
+ else if(d.fb!=null){fb=d.fb||null;left()}
+ else if(d.fc!=null){fc=+d.fc;left()}
+ else if(d.o!=null){const j=+d.o;if(dev=="pc"&&zid=="ram"){pend=j;rs=[];sel.pc.ram=null;msg=null;apply();left();right();return}if(dev=="pc"&&zid=="cpu"){sel.pc.cpu=j;cst=1;pp=pa=null;setPaste();msg=null;apply();left();right();tags();return}sel[dev][zid]=j;apply();const n=nextStep();n?go(n):(left(),right(),tags())}
+ else if(d.a=="so"){so=so==0?-1:so<0?1:0;left()}
+ else if(d.a=="an")analyze();
+ else if(d.a=="nx")go(nextStep());
+ else if(d.a=="rs"){sel[dev]={};cst=0;cbs=[];cbsel=null;pend=null;rs=[];msg=null;apply();zid=null;left();right();tags()}};
+
+/* Sağ: seçilen numaranın bilgisi */
+function right(){const z=zn();if(!z){$("#right").innerHTML=`<h2>Bir numara seç</h2><p class="mu">Modeldeki numaralı noktalara veya soldaki listeye tıkla; parçanın görevi ve özellikleri burada açılır.</p>`;return}
+ const o=K[dev][z.id]&&opt(z.id),sub=si!=null&&z.e[si].split("|"),n=Z[dev].indexOf(z)+1;
+ let h=`<h2><b class="zr" style="display:none"></b>${n}. ${z.nm}</h2>`;
+ if(sub)h+=`<div class="sb"><h3>${sub[0]}</h3><p>${sub[1]}</p></div>`;
+ if(o)h+=`<div class="cur"><small>Takılı parça</small><b>${o.b} ${o.n}</b><span>${o.d}</span></div>`;
+ else if(K[dev][z.id])h+=`<div class="cur"><small>Boş yuva</small><span>Soldaki listeden bir parça seç.</span></div>`;
+ h+=wiz(z)+(msg&&(zid=="ram"||zid=="cpu"||zid=="cable")?`<p class="er">${msg}</p>`:"");h+=`<h3>Ne işe yarar?</h3><p>${z.t}</p><h3>Özellikler</h3><ul>${z.s.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+ if(mode=="montaj"&&z.h.length)h+=`<h3>Nasıl takılır?</h3><ol>${z.h.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+ $("#right").innerHTML=h}
+function seg(id,fn){$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle("on",x==b));fn(b.dataset.v)}}
+seg("#dev",v=>{dev=v;zid=null;cg2=null;ex=0;exT=0;$("#vb [data-p=ex]").classList.remove("on");setHeat(false);view();buildTags();apply();left();right()});
+seg("#mode",v=>{mode=v;apply();left();right();tags()});
+
+/* Sistem analizi */
+function calc(){const o=opt,cpu=o("cpu"),gpu=o("gpu"),ram=o("ram"),ssd=o("ssd"),os=o("os"),fn=o("fan"),lap=dev=="lap";
+ const f=(ram.s<=8?.72:ram.s<16?.9:ram.s<32?.97:1)*os.s*(lap?o("display").w:1);
+ const games=[["Cyberpunk 2077, Ultra",.8,1.7],["Fortnite, Epik",.7,2.1],["GTA V, Çok yüksek",.5,1.9],["CS2, Yüksek",.35,4.2],["Valorant, Yüksek",.2,4.5]].map(([n,w,k])=>[n,Math.round(k*f/(w/gpu.s+(1-w)/cpu.s))]);
+ const pw=cpu.w+gpu.w,tot=pw+(lap?35:90),kk=lap?3:.85,b0=lap?45:40,cs=lap?0:(o("case")?o("case").s:7)*.35-2.5,temp=Math.round(b0+pw/(fn.s+4+cs)*kk),ct=Math.round(b0+cpu.w/(fn.s+4)*kk*1.6),gt=Math.round(b0+gpu.w/(fn.s+4)*kk*1.2);
+ const rows=[["Video render (4K, 10 dk klip)",Math.round(2200/(.6*cpu.s+.4*gpu.s))+" dk"],["Yazılım derleme (büyük proje)",Math.round(5000/cpu.s)+" sn"],["Sistem açılışı",Math.max(6,Math.round(14-ssd.s/1500))+" sn"],["Oyun yükleme süresi",(4+2e4/ssd.s).toFixed(1)+" sn"],["Yük altında sıcaklık","yaklaşık "+temp+" °C"],
+  lap?["Pil ömrü (ofis kullanımı)",(o("battery").s/(8+cpu.w/12)).toFixed(1)+" saat"]:["Tahmini güç çekişi",tot+" W / "+o("psu").s+" W"]];
+ const s=Math.min(100,Math.round(.4*Math.min(110,gpu.s)+.4*cpu.s+.2*Math.min(100,ram.s*2.5))),t=s<40?"Giriş seviyesi":s<60?"Orta seviye":s<80?"Yüksek performans":"Üst düzey",w=[],r=cpu.s/gpu.s;
+ if(!lap&&tot>o("psu").s*.85)w.push("Güç kaynağı sınırda, daha yüksek watt’lı bir model seç.");
+ if(ram.s<16)w.push("RAM 16 GB altında, oyunlarda takılma olabilir.");
+ if(temp>88)w.push("Yük altında yüksek sıcaklık bekleniyor, daha iyi soğutma seç.");
+ if(r<.6)w.push("İşlemci ekran kartını sınırlıyor (darboğaz).");if(r>1.9)w.push("Ekran kartı işlemciye göre zayıf kalıyor.");
+ return{games,rows,s,t,w,tot,temp,pw,ct,gt}}
+function analyze(){const{games,rows,s,t,w}=calc();$("#res").innerHTML=`<button class="x" data-x aria-label="Kapat">✕</button><h2>Sistem analizi</h2><div class="sc"><strong>${s}</strong><span>/100, ${t}</span></div>
+ <h3>Oyun performansı (tahmini FPS)</h3>${games.map(g=>`<div class="br"><span>${g[0]}</span><b>${g[1]} FPS</b><i><u style="width:${Math.min(100,g[1]/2.4)}%"></u></i></div>`).join("")}
+ <h3>Diğer iş yükleri</h3>${rows.map(r=>`<div class="rw"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("")}
+ <h3>Değerlendirme</h3>${w.length?w.map(x=>`<p class="wn">${x}</p>`).join(""):`<p class="ok">Dengeli bir sistem, belirgin bir sorun görünmüyor.</p>`}
+ <p class="mu">Değerler tahminidir, gerçek sonuçlar sürücü ve oyun sürümüne göre değişir.</p><button class="cta" data-x>Kapat</button>`;
+ $("#md").hidden=false}
+$("#md").onclick=e=>{const b=e.target.closest("button"),d=b?b.dataset:{};if(e.target.id=="md"||d.x!=null)$("#md").hidden=true;else if(d.sv){sv[d.sv]={d:dev,m:sysMap()};persist();compare()}else if(d.sh)share(d.sh)};
+addEventListener("keydown",e=>{if(e.key=="Escape"){$("#md").hidden=true;$("#view").classList.remove("fs");return}if(!$("#md").hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const zs=Z[dev];let n=-1;if(/^[0-9]$/.test(e.key))n=e.key=="0"?9:+e.key-1;else if(e.key=="ArrowRight"||e.key=="ArrowLeft"){const i=zs.findIndex(z=>z.id==zid);n=e.key=="ArrowRight"?(i+1)%zs.length:(i<=0?zs.length-1:i-1)}if(n>=0&&n<zs.length){e.preventDefault();go(zs[n].id)}});
+
+/* Kamera kontrolleri */
+const ps=new Map();let mv=0,pd=1;
+const cl=r=>{const b=V[dev].r;return Math.min(b*1.5,Math.max(b*.12,r))};
+const pinch=()=>{const a=[...ps.values()];return a.length>1?Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]):1};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ps.set(e.pointerId,[e.clientX,e.clientY]);mv=0;auto=false;cg2=null;pd=pinch()};
+cv.onpointermove=e=>{const p=ps.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];ps.set(e.pointerId,[e.clientX,e.clientY]);mv+=Math.abs(dx)+Math.abs(dy);
+ if(ps.size==1){th-=dx*.008;ph=Math.min(2.4,Math.max(.25,ph-dy*.008))}else{const d=pinch();rad=cl(rad*pd/d);pd=d}};
+cv.onpointerup=cv.onpointercancel=e=>{if(ps.size==1&&mv<8&&e.type=="pointerup")hit(e);ps.delete(e.pointerId)};
+cv.addEventListener("wheel",e=>{e.preventDefault();auto=false;cg2=null;rad=cl(rad*Math.exp(e.deltaY*.001))},{passive:false});
+function hit(e){const r=cv.getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cm);
+ const h=rc.intersectObjects(pick[dev],false).find(x=>vis(x.object));if(h){const u=h.object.userData;if(u.slot){pend!=null?slotClick(u.slot):go("ram");return}if(u.hdr&&cabOn()){if(zid!="cable")go("cable");hdrClick(u.hdr);return}if(u.cover&&dev=="pc"&&mode=="montaj"&&opt("cpu")&&cst>=1&&cst<=2){covClick();return}go(u.cat)}else{zid=null;hl();left();right();tags()}}
+new ResizeObserver(()=>{const v=$("#view");VW=v.clientWidth;VH=v.clientHeight;rn.setSize(VW,VH,false);cm.aspect=VW/VH;cm.updateProjectionMatrix();fitK=Math.max(1,.95/cm.aspect)}).observe($("#view"));
+function loop(){requestAnimationFrame(loop);if(auto)th+=.003;tar.lerp(tg,.08);
+ if(cg2){th+=(cg2.th-th)*.1;ph+=(cg2.ph-ph)*.1;rad+=(cg2.rad-rad)*.1;if(Math.abs(cg2.th-th)+Math.abs(cg2.ph-ph)+Math.abs(cg2.rad-rad)<.02)cg2=null}
+ ex+=(exT-ex)*.08;Z[dev].forEach(z=>{const o=XO[dev][z.id]||[0,0,0],g=P[dev][z.id],u=g.userData,F=u.fly||0,e2=F*F*(3-2*F);if(F>0)u.fly=Math.max(0,F-.022);g.position.set(o[0]*ex+FLY[0]*e2,o[1]*ex+FLY[1]*e2,o[2]*ex+FLY[2]*e2);g.rotation.x=-e2*.35});if(dev=="pc"){anim();cabAnim()}ghN.opacity=.18+.16*Math.sin(performance.now()/260);spin.forEach(b=>b.rotation.z+=.07);
+ Object.values(P[dev]).forEach(g=>{if(g.scale.x<1)g.scale.setScalar(Math.min(1,g.scale.x+.05))});cam();rn.render(sc,cm);
+ tgs.forEach((t,i)=>{const z=Z[dev][i],o=XO[dev][z.id]||[0,0,0];pv.copy(z.v);pv.x+=o[0]*ex;pv.y+=o[1]*ex;pv.z+=o[2]*ex;pv.project(cm);t.style.transform=`translate(${(pv.x*.5+.5)*VW-13}px,${(-pv.y*.5+.5)*VH-13}px)`})}
+
+/* Yeni özellikler */
+let sv={};try{sv=JSON.parse(localStorage.getItem("sv")||"{}")}catch(e){}
+const persist=()=>{try{localStorage.setItem("sv",JSON.stringify(sv))}catch(e){}};
+const soc=o=>/LGA1700/.test(o.d)?"LGA1700":/LGA1851/.test(o.d)?"LGA1851":/AM5/.test(o.d)?"AM5":/AM4/.test(o.d)?"AM4":"",ddr=o=>/DDR4/.test(o.d)?4:5,cddr=c=>{const s=soc(c);return s=="AM4"?[4]:s=="LGA1700"?[4,5]:[5]},nofit=p=>dev=="pc"&&/E-ATX/.test(p.d);
+const PT=[["nokta","Tek nokta (merkez)"],["cizgi","Çizgi"],["x","X deseni"],["yay","Yayma"],["yok","Hiç sürme"]],PA=[["az","Az (pirinç tanesi)"],["bez","Bezelye boyu"],["cok","Çok (fındık boyu)"]];
+const XO={pc:{mobo:[0,0,-2.6],cpu:[0,1.2,1.6],ram:[1.6,1,1.2],gpu:[0,-.4,2.2],ssd:[-1.4,1.4,1],psu:[0,-1.2,1],fan:[2,0,0],os:[0,1.6,0],vrm:[-1.2,0,1.4],chipset:[1.4,-.6,1.4],case:[0,0,0],cable:[0,0,-2.6]},lap:{cpu:[-1.2,1.4,0],gpu:[0,1.8,-1],ram:[-1,1.3,1],ssd:[1.4,1.2,.8],battery:[0,-1,1.4],fan:[1.8,1.2,0],display:[0,.6,-2],os:[-1.4,0,0],kb:[0,2.2,.6]}};
+const VP=()=>{const v=V[dev],b=v.r;return{on:[dev=="pc"?.3:.6,v.ph,b],arka:[Math.PI+.4,v.ph,b],ust:[.6,.3,b],ic:[.45,1.25,b*.4]}};
+const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
+const compat=()=>{const w=[];if(dev!="pc")return w;const m=opt("mobo"),c=opt("cpu");if(m&&c&&soc(m)!=soc(c))w.push(`Uyumsuz: ${m.n} (${soc(m)}) ile ${c.n} (${soc(c)}) aynı sokete takılmaz.`);if(m&&nofit(m))w.push("Anakart E-ATX, bu kasa en fazla ATX alır.");const r=opt("ram");if(m&&r&&ddr(m)!=ddr(r))w.push(`Uyumsuz: anakart DDR${ddr(m)}, RAM DDR${ddr(r)}. Çentikler farklıdır, takılmaz.`);if(c&&r&&!m&&!cddr(c).includes(ddr(r)))w.push(`Uyumsuz: ${c.n} DDR${ddr(r)} desteklemez.`);return w};
+const ready=()=>C[dev].every(c=>idx(c)!=null)&&!compat().length&&(dev!="pc"||mode=="hazir"||(cst==4&&cbs.length==CB.length));
+const need=()=>{const o=K.pc.ram[pend!=null?pend:sel.pc.ram];return o?(o.s>8?2:1):0};
+const sysMap=()=>{const m={};C[dev].forEach(c=>m[c]=idx(c));return m};
+const code=()=>dev+"-"+C[dev].map(c=>idx(c)).join("-");
+const syncSeg=()=>{[...$("#dev").children].forEach(x=>x.classList.toggle("on",x.dataset.v==dev));[...$("#mode").children].forEach(x=>x.classList.toggle("on",x.dataset.v==mode))};
+function plist(id,k){let a=k.map((p,j)=>[p,j]),note="",capH="";
+ if(dev=="pc"&&id=="cpu"&&opt("mobo")){const s=soc(opt("mobo"));a=a.filter(([p])=>soc(p)==s);note=`Anakartına uyumlu (${s}) işlemciler gösteriliyor.`}
+ if(dev=="pc"&&id=="mobo"&&opt("cpu")){const s=soc(opt("cpu")),r=opt("ram");a=a.filter(([p])=>soc(p)==s&&(!r||ddr(p)==ddr(r)));note=`İşlemcine (${s})${r?" ve DDR"+ddr(r)+" belleğine":""} uyumlu anakartlar gösteriliyor.`}
+ if(dev=="pc"&&id=="ram"&&(opt("mobo")||opt("cpu"))){const D=opt("mobo")?[ddr(opt("mobo"))]:cddr(opt("cpu"));a=a.filter(([p])=>D.includes(ddr(p)));note=`Uyumlu bellek tipi: ${D.map(x=>"DDR"+x).join(" veya ")}.`}
+ if(id=="ram"){const caps=[...new Set(a.map(([p])=>p.s))].sort((x,y)=>x-y);if(fc&&!caps.includes(fc))fc=0;capH=`<div class="chips"><button class="chip${fc?"":" on"}" data-fc="0">Tüm kapasiteler</button>${caps.map(g=>`<button class="chip${fc==g?" on":""}" data-fc="${g}">${g} GB</button>`).join("")}</div>`;if(fc)a=a.filter(([p])=>p.s==fc)}
+ const br=[...new Set(a.map(([p])=>p.b))];if(fb&&!br.includes(fb))fb=null;if(fb)a=a.filter(([p])=>p.b==fb);if(so)a.sort((x,y)=>so*(x[0].s-y[0].s));
+ return `<h4>Takılabilecek parçalar (${a.length})</h4>${note?`<p class="mu">${note}</p>`:""}${capH}<div class="chips"><button class="chip${fb?"":" on"}" data-fb="">Tümü</button>${br.map(b=>`<button class="chip${fb==b?" on":""}" data-fb="${b}">${b}</button>`).join("")}<button class="chip" data-a="so">Puan ${so>0?"↑":so<0?"↓":"↕"}</button></div><div class="pi">${a.map(([p,j])=>{const nf=nofit(p);return `<button class="${sel[dev][id]===j||(id=="ram"&&pend===j)?"on":""}" data-o="${j}"${nf?" disabled":""}><b>${p.b} ${p.n}</b><small>${nf?"Kasaya sığmaz (en fazla ATX)":p.d}</small></button>`}).join("")}</div>`}
+function bad(id,t){msg=t;bd=id;zid=id;hl();tags();left();right();setTimeout(()=>{bd=null;tags();left()},1300)}
+function slotClick(n){if(mode!="montaj"||pend==null)return;const good=need()==2?["A2","B2"]:["A2"];
+ if(!good.includes(n)||rs.includes(n)){bad("ram",rs.includes(n)?"Bu yuva zaten dolu.":`Yanlış yuva: ${n}. ${need()==2?"Çift kanal için A2 ve B2 (2. ve 4. yuva)":"Tek modül için A2"} kullanılır.`);return}
+ rs.push(n);if(rs.length<need()){apply();left();right();return}
+ sel.pc.ram=pend;pend=null;msg=null;apply();const nx=nextStep();nx?go(nx):(left(),right(),tags())}
+function covClick(){if(cst==1)cst=2;else if(cst==2)cst=3;else return;msg=null;apply();go("cpu")}
+function setPaste(){const pg=P.pc.cpu.userData.pg;pg.clear();if(!pp||pp=="yok")return;const r={az:.035,bez:.065,cok:.11}[pa||"bez"],mm=g2=>{const m=new THREE.Mesh(g2,new THREE.MeshStandardMaterial({color:0xaeb4bf,metalness:.5,roughness:.3}));m.position.set(.6,1.5,-1.335);return m};
+ if(pp=="nokta"){const m=mm(new THREE.SphereGeometry(r,20,14));m.scale.z=.45;pg.add(m)}
+ else if(pp=="cizgi")pg.add(mm(B(.4,r*.5,r*.4)));
+ else if(pp=="x")[.8,-.8].forEach(a=>{const m=mm(B(.5,r*.45,r*.35));m.rotation.z=a;pg.add(m)});
+ else pg.add(mm(B(.42,.54,.012+r*.12)))}
+function pasteGo(){if(pp=="nokta"&&pa=="bez"){cst=4;msg=null;apply();const n=nextStep();n?go(n):(left(),right(),tags());return}
+ bad("cpu",pp=="yok"?"Macunsuz işlemci saniyeler içinde 90 °C’yi aşar.":pp!="nokta"?"Bu desenler büyük işlemciler içindir. Bu çipte tek bezelye noktası, soğutucu basıncıyla eşit yayılır.":pa=="az"?"Az macun: köşeler boş kalır, ısı iletimi düşer.":"Çok macun: kenarlardan taşar ve soketi kirletir.")}
+function wiz(z){if(mode!="montaj"||dev!="pc")return"";if(z.id=="cable")return cwiz();
+ if(z.id=="ram"&&pend!=null)return `<div class="stp"><b>Yuva seç (${rs.length}/${need()})</b><p>${need()==2?"2 modül için doğru yuvaları seç.":"Tek modül için doğru yuvayı seç."} Modeldeki yuvalara da tıklayabilirsin.</p><div class="sl">${["A1","A2","B1","B2"].map(n=>`<button class="${rs.includes(n)?"on":""}" data-sl="${n}">${n}</button>`).join("")}</div></div>`;
+ if(z.id!="cpu"||!opt("cpu")||cst<1||cst>=4)return"";
+ if(cst==1)return `<div class="stp"><b>1. Soket kapağını aç</b><p>Modelde yanıp sönen soket kapağına tıkla.</p><button class="cta" data-w="cov">Kapağı aç</button></div>`;
+ if(cst==2)return `<div class="stp"><b>2. İşlemciyi yerleştir ve kapat</b><p>Altın üçgeni soketteki üçgenle hizala, işlemciyi bastırmadan bırak, kapağı kapat.</p><button class="cta" data-w="cov">Kapağı kapat</button></div>`;
+ return `<div class="stp"><b>3. Termal macun</b><p>Desen ve miktarı seç, modelde nasıl göründüğünü gör, sonra uygula.</p><h3>Desen</h3><div class="sl">${PT.map(([k,n])=>`<button class="${pp==k?"on":""}" data-pp="${k}">${n}</button>`).join("")}</div><h3>Miktar</h3><div class="sl">${PA.map(([k,n])=>`<button class="${pa==k?"on":""}" data-pa="${k}">${n}</button>`).join("")}</div><button class="cta" data-w="paste"${pp&&pa?"":" disabled"}>Macunu uygula</button></div>`}
+function pcx(){const u=P.pc.cpu.userData,o=opt("cpu"),s=mode=="hazir"?4:cst;u.ih.visible=!o||s>=2;u.cg.visible=!o||s>=4;u.pg.visible=!!o&&s>=3;u.ii.visible=!o||o.b=="Intel";u.ia.visible=!!o&&o.b!="Intel";u.cT=s==2?-1.9:0}
+function anim(){const u=P.pc.cpu.userData,pu=Math.sin(performance.now()/160)>0;u.cov.rotation.y+=(u.cT-u.cov.rotation.y)*.12;
+ const on=mode=="montaj"&&opt("cpu")&&(cst==1||cst==2);u.cov.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(on&&pu?0x2c4fd8:0)});
+ P.pc.ram.userData.slots.forEach(m=>{if(m.material.emissive)m.material.emissive.setHex(pend!=null&&pu?0x3b2a7a:0)})}
+const FLY=[1.5,3.2,6.5];
+function cabAnim(){const gp=P.pc.case.userData.gp,tg2=mode=="montaj"?1.85:0;gp.rotation.y+=(tg2-gp.rotation.y)*.06;
+ CB.forEach(c=>{const u=CBO[c.id];if(!u.grp.visible)return;if(u.p<1)u.p=Math.min(1,u.p+.018);const e=1-Math.pow(1-u.p,2);u.geos.forEach(g=>g.setDrawRange(0,Math.ceil(g.index.count*e/6)*6));u.pl.visible=u.p>.97});
+ const on=cabOn()&&zid=="cable",pu=(Math.sin(performance.now()/160)+1)/2;HD.forEach(k=>{const m=HDM[k].material;if(m.emissive&&on)m.emissive.setRGB(.9*pu,.45*pu,.1*pu)})}
+const partsDone=()=>C.pc.every(c=>idx(c)!=null)&&cst>=4&&!compat().length,cabOn=()=>dev=="pc"&&mode=="montaj"&&partsDone()&&cbs.length<CB.length;
+const gpuHV=()=>{const g=opt("gpu");return !!g&&(g.w>=285||/RTX (40[789]0|50[6-9]0)/.test(g.n))},cname=c=>c.id=="pcie"?(gpuHV()?"12V-2x6 (12VHPWR) ekran kartı güç kablosu":"PCIe 8 pin (6+2) ekran kartı güç kablosu"):c.n;
+const cabCur=()=>CB.find(c=>c.id==cbsel&&!cbs.includes(c.id))||CB.find(c=>!cbs.includes(c.id));
+function hdrClick(k){if(!cabOn())return;const c=cabCur();if(c.k==k){cbs.push(c.id);cbsel=null;msg=null;bd=null;apply();left();right();tags();if(cbs.length==CB.length){zid="cable";left();right()}return}
+ bad("cable",`${k} bu kablo için doğru başlık değil. ${(c.w&&c.w[k])||"İpucu: "+c.hint}`)}
+function cwiz(){if(!partsDone())return `<div class="stp"><b>Kablo bağlantıları</b><p>Önce kasayı seç, tüm parçaları tak ve işlemci adımlarını (kapak, macun) bitir.</p></div>`;
+ const cur=cabCur();let h=`<div class="stp"><b>Kablo bağlantıları (${cbs.length}/${CB.length})</b><div class="bg"><i style="width:${cbs.length/CB.length*100}%"></i></div><div class="cbl">${CB.map(c=>{const dn=cbs.includes(c.id);return `<button data-cb="${c.id}" class="${dn?"dn":c==cur?"on":""}"${dn?" disabled":""}>${dn?"✓":"○"} ${cname(c)}</button>`}).join("")}</div>`;
+ if(cur)h+=`<h3>${cname(cur)}</h3><p>${cur.d}</p><p><b>Nereye takılır?</b> Aşağıdan başlığı seç ya da modelde yanıp sönen başlıklara tıkla.</p><div class="sl">${HD.map(x=>`<button data-hd="${x}">${x}</button>`).join("")}</div>`;
+ else h+=`<p class="ok">Tüm kablolar bağlandı, kablo yönetimi tamam. Cam paneli kapatmak için “Hazır sistem” görünümüne geçebilir veya analizi açabilirsin.</p>`;return h+`</div>`}
+function camTo(p){cg2={th:th+Math.atan2(Math.sin(p[0]-th),Math.cos(p[0]-th)),ph:p[1],rad:p[2]};tg.set(...V[dev].t);auto=false}
+const hcol=T=>new THREE.Color().setHSL(Math.max(0,Math.min(.62,.62-(T-40)/55*.62)),1,.4).getHex();
+function setHeat(on){heat=!!on&&ready();HT={};const h=$("#hg");
+ if(heat){const r=calc();HT={cpu:hcol(r.ct),gpu:hcol(r.gt)};h.textContent=`Isı haritası: işlemci ${r.ct} °C, ekran kartı ${r.gt} °C (mavi serin, kırmızı sıcak)`;h.hidden=false}
+ else{h.hidden=true;if(on){h.textContent="Isı haritası için önce montajı tamamla.";h.hidden=false;setTimeout(()=>{if(!heat)h.hidden=true},2200)}}
+ $("#vb [data-p=isi]").classList.toggle("on",heat);hl()}
+function evalSys(S){const a=[dev,mode,sel[S.d]];dev=S.d;mode="montaj";sel[S.d]=S.m;try{return calc()}finally{dev=a[0];mode=a[1];sel[S.d]=a[2]}}
+function compare(){const S=[sv.A,sv.B],Rr=S.map(s=>s?evalSys(s):null),g0=Rr[0]||Rr[1],nm=s=>s?`${K[s.d].cpu[s.m.cpu].n} + ${K[s.d].gpu[s.m.gpu].n}`:"Boş";
+ const rows=g0?[["Genel puan","s",1],...g0.games.map((g,i)=>[g[0]+" FPS",i,1]),["Güç tüketimi (W)","tot",-1],["Yük sıcaklığı (°C)","temp",-1]]:[];
+ const val=(r,k)=>typeof k=="number"?r.games[k][1]:r[k];let t="";
+ if(Rr[0]&&Rr[1])rows.forEach(([n,k,d])=>{const a=val(Rr[0],k),b=val(Rr[1],k);t+=`<tr><td>${n}</td><td class="${d*(a-b)>0?"w":""}">${a}</td><td class="${d*(b-a)>0?"w":""}">${b}</td><td>${a==b?"-":Math.round(Math.abs(a-b)/Math.min(a,b)*100)+"%"}</td></tr>`});
+ $("#res").innerHTML=`<button class="x" data-x aria-label="Kapat">✕</button><h2>Sistem karşılaştırma</h2><p class="mu">Bir sistemi kur veya hazır paket seç, sonra A ya da B olarak kaydet.</p><div class="sl"><button data-sv="A"${ready()?"":" disabled"}>Şu anki sistemi A yap</button><button data-sv="B"${ready()?"":" disabled"}>Şu anki sistemi B yap</button></div><table class="cmp"><tr><th></th><th>Sistem A</th><th>Sistem B</th><th>Fark</th></tr><tr><td>İşlemci + GPU</td><td>${nm(S[0])}</td><td>${nm(S[1])}</td><td></td></tr>${t}</table>${t?"":`<p class="mu">Karşılaştırma için iki sistem de kayıtlı olmalı.</p>`}`;$("#md").hidden=false}
+function shareUI(){const ok=ready(),js=ok?JSON.stringify({d:dev,m:sysMap()}):"";
+ $("#res").innerHTML=`<button class="x" data-x aria-label="Kapat">✕</button><h2>Kaydet ve paylaş</h2>${ok?`<p class="mu">Paylaşım kodu: <b>${code()}</b></p>`:`<p class="er">Önce montajı tamamla (tüm parçalar, RAM yuvaları ve macun adımı).</p>`}<div class="sl"><button data-sh="save"${ok?"":" disabled"}>Tarayıcıya kaydet</button><button data-sh="load">Kayıtlı sistemi yükle</button><button data-sh="link"${ok?"":" disabled"}>Bağlantı oluştur</button></div><h3>JSON</h3><textarea id="js" rows="4" style="width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:8px">${js}</textarea><div class="sl"><button data-sh="json">JSON’dan yükle</button></div><p class="mu" id="shm"></p>`;$("#md").hidden=false}
+function share(a){const m=$("#shm");
+ if(a=="save"){try{localStorage.setItem("my",JSON.stringify({d:dev,m:sysMap()}));m.textContent="Kaydedildi."}catch(e){m.textContent="Tarayıcı kaydı kullanılamıyor."}}
+ else if(a=="load"){try{const s=JSON.parse(localStorage.getItem("my"));if(!s)throw 0;loadSys(s);$("#md").hidden=true}catch(e){m.textContent="Kayıtlı sistem bulunamadı."}}
+ else if(a=="json"){try{loadSys(JSON.parse($("#js").value));$("#md").hidden=true}catch(e){m.textContent="Geçersiz JSON."}}
+ else{lastCode=code();location.hash=lastCode;try{navigator.clipboard.writeText(location.href).catch(()=>{})}catch(e){}m.textContent="Bağlantı adres çubuğuna eklendi. Paylaş menüsünden kopyalayabilirsin. Kod: "+lastCode}}
+function loadSys(S){if(!K[S.d]||C[S.d].some(c=>!(S.m[c]>=0&&S.m[c]<K[S.d][c].length)))throw 0;
+ dev=S.d;mode="montaj";sel[dev]={...S.m};cst=4;cbs=CB.map(c=>c.id);pend=null;const r=dev=="pc"?K.pc.ram[S.m.ram]:null;rs=r?(r.s>8?["A2","B2"]:["A2"]):[];zid=null;cg2=null;exT=0;ex=0;setHeat(false);syncSeg();view();buildTags();apply();left();right()}
+function fromCode(s){const p=s.split("-"),d=p[0];if(!K[d])throw 0;const m={};C[d].forEach((c,i)=>m[c]=+p[i+1]);loadSys({d,m})}
+function initLoad(){try{const u=new URLSearchParams(location.search),d=u.get("dev");if(d&&K[d]){const m={};C[d].forEach(c=>m[c]=+u.get(c));loadSys({d,m});return}if(location.hash.length>2)fromCode(location.hash.slice(1))}catch(e){}}
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!=lastCode)try{fromCode(h)}catch(e){}});
+$("#cmpb").onclick=compare;$("#shb").onclick=shareUI;
+$("#right").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.hd)hdrClick(d.hd);else if(d.cb){cbsel=d.cb;msg=null;right()}else if(d.sl)slotClick(d.sl);else if(d.pp){pp=d.pp;setPaste();right()}else if(d.pa){pa=d.pa;setPaste();right()}
+ else if(d.w=="cov")covClick();else if(d.w=="paste")pasteGo()};
+$("#vb").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=b.dataset.p;
+ if(p=="sf"){exT=0;$("#vb [data-p=ex]").classList.remove("on");setHeat(false);camTo(VP().on)}
+ else if(p=="ex"){exT=exT?0:1;b.classList.toggle("on",!!exT)}
+ else if(p=="isi")setHeat(!heat);else camTo(VP()[p])};
+$(".tb").onclick=e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.t;cg2=null;
+ if(t=="in")rad=cl(rad*.75);else if(t=="out")rad=cl(rad/.75);
+ else{const v=$("#view"),on=!v.classList.contains("fs");v.classList.toggle("fs",on);try{if(on){v.requestFullscreen&&v.requestFullscreen().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen()}catch(x){}}};
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)$("#view").classList.remove("fs")});
+
+/* Tema */
+function setT(t){R.dataset.theme=t;try{localStorage.setItem("t",t)}catch(e){}$("#th").textContent=t=="dark"?"☀":"☾";
+ const ac=getComputedStyle(R).getPropertyValue("--ac").trim();lm.color.set(ac);gh.color.set(ac)}
+$("#th").onclick=()=>setT(R.dataset.theme=="dark"?"light":"dark");
+let t0;try{t0=localStorage.getItem("t")}catch(e){}
+setT(t0||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
+view();buildTags();apply();left();right();loop();initLoad();
+</script></body></html>
